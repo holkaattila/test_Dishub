@@ -1,3 +1,5 @@
+import time
+
 from LandingPage import LandingPageWebelements
 
 class TestLandingPage:
@@ -11,3 +13,10 @@ class TestLandingPage:
 
     def test_recipes(self):
         self.page.recipes().click()
+
+    def test_login(self):
+        time.sleep(5)
+        self.page.scroll_page_down()
+        self.page.input_email().send_keys("admin@admin.hu")
+        self.page.input_password().send_keys("admin")
+        self.page.button_login().click()
