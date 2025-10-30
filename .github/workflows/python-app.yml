@@ -40,7 +40,7 @@ jobs:
         flake8 . --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
     - name: Test with pytest
       run: |
-        pytest .sprint-2 --alluredir=allure-results
+        pytest .Sprint-2 --alluredir=allure-results
     - name: Allure Report action from marketplace
       uses: simple-elf/allure-report-action@master
       if: always()
