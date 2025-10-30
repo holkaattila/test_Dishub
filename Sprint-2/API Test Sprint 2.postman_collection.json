@@ -1,10 +1,10 @@
 {
 	"info": {
-		"_postman_id": "d0a73700-e649-408c-92cf-3c946276fb12",
+		"_postman_id": "b0b458c0-cfdb-430d-a71c-f2fb6926ce11",
 		"name": "API Test Sprint 2",
 		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
 		"_exporter_id": "47889830",
-		"_collection_link": "https://attila-holka-s-team.postman.co/workspace/Sprint-1~fb0da046-b064-4058-a952-5a29054aebbf/collection/47889830-d0a73700-e649-408c-92cf-3c946276fb12?action=share&source=collection_link&creator=47889830"
+		"_collection_link": "https://attila-holka-s-team.postman.co/workspace/Sprint2~2d2db7f5-25cf-4ca8-90a8-985c87263999/collection/47889830-b0b458c0-cfdb-430d-a71c-f2fb6926ce11?action=share&source=collection_link&creator=47889830"
 	},
 	"item": [
 		{
@@ -425,13 +425,6 @@
 									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
 									"});\r",
 									"\r",
-									"pm.test(\"Token received succesfully\", function () {\r",
-									"    pm.expect(pm.response.text()).to.include(\"jwt\");\r",
-									"});\r",
-									"\r",
-									"const responseBody = pm.response.json();\r",
-									"const jwt = responseBody.jwt;\r",
-									"pm.environment.set(\"jwtr\", jwt)\r",
 									"\r",
 									""
 								],
@@ -446,7 +439,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"email\": \"test.user@gmail.com\",\r\n    \"password\": \"rosszjelszó\"\r\n}",
+							"raw": "{\r\n    \"email\": \"ptayylmqvnjewhlaqv@nespf.com\",\r\n    \"password\": \"rosszjelszó\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -467,7 +460,7 @@
 					"response": []
 				},
 				{
-					"name": "Get Token",
+					"name": "Get Token for login",
 					"event": [
 						{
 							"listen": "test",
@@ -487,7 +480,20 @@
 									"\r",
 									"const responseBody = pm.response.json();\r",
 									"const jwt = responseBody.jwt;\r",
-									"pm.environment.set(\"jwtr\", jwt)\r",
+									"pm.environment.set(\"userjwt\", jwt)\r",
+									"\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"\r",
 									"\r",
 									""
 								],
@@ -502,7 +508,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"email\": \"test.user@gmail.com\",\r\n    \"password\": \"test1234\"\r\n}",
+							"raw": "{\r\n    \"email\": \"ptayylmqvnjewhlaqv@nespf.com\",\r\n    \"password\": \"Surrender\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -558,7 +564,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -567,7 +573,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"email\": \"test.user@gmail.com\",\r\n    \"password\": \"test1234\"\r\n}",
+							"raw": "",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -622,7 +628,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -682,7 +688,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -741,7 +747,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -801,7 +807,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -867,7 +873,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -933,7 +939,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -968,6 +974,122 @@
 					"response": []
 				},
 				{
+					"name": "Add Recipe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 401\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"exec": [
+									"let now = new Date();\r",
+									"now.setSeconds(now.getSeconds() + 10);\r",
+									"let isoTime = now.toISOString().slice(0, 19);\r",
+									"pm.environment.set(\"futureTime\", isoTime);"
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "title",
+									"value": "Vizes lángos",
+									"type": "text"
+								},
+								{
+									"key": "description",
+									"value": "A langyos vízbe morzsoljuk az élesztőt és hozzáadjuk a cukrot. Amíg felfut, keverjük össze a lisztet a sóval egy nagy tálban.\nA felfutott élesztőt öntsük hozzá a liszthez és dagasszuk pár percig.\nFedjük le egy konyharuhával és meleg helyen hagyjuk kelni kb. 1,5 órát.\nUtána olajos kézzel szaggassunk belőle teniszlabda nagyságú gombócokat, és kezdjük el széthúzni lángos formára.\nA forró olajba tesszük, és pár perc alatt arany barnára sütjük.",
+									"type": "text"
+								},
+								{
+									"key": "subtitle",
+									"value": "Hagyományos",
+									"type": "text"
+								},
+								{
+									"key": "difficulty",
+									"value": "easy",
+									"type": "text"
+								},
+								{
+									"key": "preparationTime",
+									"value": "50",
+									"type": "text"
+								},
+								{
+									"key": "cost",
+									"value": "cheap",
+									"type": "text"
+								},
+								{
+									"key": "ingredients",
+									"value": "75 dkg finomliszt\n30 g friss élesztő\n1 teáskanál cukor\n1 ek só\n4 dl víz (langyos)\n10 dl napraforgó olaj",
+									"type": "text"
+								},
+								{
+									"key": "publishingTime",
+									"value": "{{futureTime}}",
+									"type": "text"
+								},
+								{
+									"key": "categoryId",
+									"value": "16",
+									"type": "text"
+								},
+								{
+									"key": "file",
+									"type": "file",
+									"src": "/C:/Users/holka/OneDrive/Desktop/dessert-on-a-plate_qnnezy.jpg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BaseURL}}/recipes",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"recipes"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Delete Recipe",
 					"event": [
 						{
@@ -995,7 +1117,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1023,7 +1145,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "259"
+									"value": "12"
 								}
 							]
 						}
@@ -1061,7 +1183,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1139,7 +1261,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1247,6 +1369,571 @@
 					"response": []
 				},
 				{
+					"name": "Subscribe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/subscribe?authorId=2&userId=29",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"subscribe"
+							],
+							"query": [
+								{
+									"key": "authorId",
+									"value": "2"
+								},
+								{
+									"key": "userId",
+									"value": "29"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unsubscribe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/unSubscribe?authorEmail=tamas@gmail.com&userEmail=ptayylmqvnjewhlaqv@nespf.com",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"unSubscribe"
+							],
+							"query": [
+								{
+									"key": "authorEmail",
+									"value": "tamas@gmail.com"
+								},
+								{
+									"key": "userEmail",
+									"value": "ptayylmqvnjewhlaqv@nespf.com"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "ProfilePicture",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": [
+								{
+									"key": "username",
+									"value": "ptayylmqvnjewhlaqv@nespf.com",
+									"type": "text"
+								},
+								{
+									"key": "profilePicture",
+									"type": "file",
+									"src": "/C:/Users/holka/OneDrive/Desktop/cvképek/cvkép.jpeg"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/saveProfilePicture",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"saveProfilePicture"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Check ProfilePicture",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "formdata",
+							"formdata": []
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/me",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Change Password",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"firstPassword\": \"Surrender\",\r\n    \"secondPassword\": \"Surrender\"\r\n}\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/editPassword",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"editPassword"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Rating",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/ratings/:id",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"ratings",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "27"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Reactive Recipe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PATCH",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/recipes/reactivate/:id",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"recipes",
+								"reactivate",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "12"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Chech Reactived Recipe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/recipes/:id",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"recipes",
+								":id"
+							],
+							"variable": [
+								{
+									"key": "id",
+									"value": "12"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Recipes of the day",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/recipes/getRecipesOfTheDay",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"recipes",
+								"getRecipesOfTheDay"
+							]
+						}
+					},
+					"response": []
+				},
+				{
 					"name": "Add Comment",
 					"event": [
 						{
@@ -1274,7 +1961,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1283,7 +1970,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"recipeId\": 11,\r\n    \"author\": \"Petra\",\r\n    \"commentBody\": \"comment\"\r\n}",
+							"raw": "{\r\n    \"recipeId\": 45,\r\n    \"author\": \"Attila\",\r\n    \"commentBody\": \"comment\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1330,7 +2017,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1353,6 +2040,72 @@
 							],
 							"path": [
 								"comments"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Save recipe by Id",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "\r\n",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/recipes/getSavedRecipes?recipeIdList=45",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"recipes",
+								"getSavedRecipes"
+							],
+							"query": [
+								{
+									"key": "recipeIdList",
+									"value": "45"
+								}
 							]
 						}
 					},
@@ -1386,7 +2139,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1395,7 +2148,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"recipeId\": 11,\r\n    \"author\": \"Petra\",\r\n    \"commentBody\": \"\"\r\n}",
+							"raw": "",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1415,7 +2168,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "11"
+									"value": "45"
 								}
 							]
 						}
@@ -1453,7 +2206,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1477,6 +2230,73 @@
 							"path": [
 								"users",
 								"me"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Recipe PDF",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{userjwt}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"recipeId\": 11,\r\n    \"author\": \"Petra\",\r\n    \"commentBody\": \"\"\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/recipes/savePdf/:Id",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"recipes",
+								"savePdf",
+								":Id"
+							],
+							"variable": [
+								{
+									"key": "Id",
+									"value": "20"
+								}
 							]
 						}
 					},
@@ -1510,7 +2330,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1519,7 +2339,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"recipeId\": 11,\r\n    \"author\": \"Petra\",\r\n    \"commentBody\": \"\"\r\n}",
+							"raw": "",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1573,7 +2393,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{userjwt}}",
 									"type": "string"
 								}
 							]
@@ -1654,7 +2474,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"email\": \"xjkhwdkxebsvsjxpgg@fxavaj.com\",\r\n    \"password\": \"Surrender\"\r\n}",
+							"raw": "{\r\n    \"email\": \"holka.attila@freemail.hu\",\r\n    \"password\": \"test1234\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1740,7 +2560,7 @@
 					"response": []
 				},
 				{
-					"name": "Check profile Copy",
+					"name": "Check profile",
 					"event": [
 						{
 							"listen": "test",
@@ -1855,7 +2675,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"{{categoryName}}\"\r\n}",
+							"raw": "{\r\n    \"recipeId\": \"15\",\r\n    \"author\": \"User\",\r\n    \"commentBody\": \"komment\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -1863,12 +2683,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{BaseURL}}/categories",
+							"raw": "{{BaseURL}}/comments/11",
 							"host": [
 								"{{BaseURL}}"
 							],
 							"path": [
-								"categories"
+								"comments",
+								"11"
 							]
 						}
 					},
@@ -1906,7 +2727,7 @@
 							"bearer": [
 								{
 									"key": "token",
-									"value": "{{jwtr}}",
+									"value": "{{authortoken}}",
 									"type": "string"
 								}
 							]
@@ -1929,6 +2750,390 @@
 							],
 							"path": [
 								"categories"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Subscribe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authortoken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/subscribe?authorId=2&userId=29",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"subscribe"
+							],
+							"query": [
+								{
+									"key": "authorId",
+									"value": "2"
+								},
+								{
+									"key": "userId",
+									"value": "29"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Unsubscribe",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authortoken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/users/unSubscribe?authorEmail=tamas@gmail.com&userEmail=ptayylmqvnjewhlaqv@nespf.com",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"users",
+								"unSubscribe"
+							],
+							"query": [
+								{
+									"key": "authorEmail",
+									"value": "tamas@gmail.com"
+								},
+								{
+									"key": "userEmail",
+									"value": "ptayylmqvnjewhlaqv@nespf.com"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ratings",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authortoken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/ratings?recipeId=65&userId=29",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"ratings"
+							],
+							"query": [
+								{
+									"key": "recipeId",
+									"value": "65"
+								},
+								{
+									"key": "userId",
+									"value": "29"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Ratings Wrong parameters",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableBodyPruning": true
+					},
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authortoken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/ratings?recipeId=65&userId=2900",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"ratings"
+							],
+							"query": [
+								{
+									"key": "recipeId",
+									"value": "65"
+								},
+								{
+									"key": "userId",
+									"value": "2900"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add rating wrong parameter",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authortoken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"recipeId\": 45,\r\n    \"userId\": 29,\r\n    \"rating\": -5\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/ratings",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"ratings"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Add rating",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"pm.test(\"Status code is 200\", function () {\r",
+									"    pm.response.to.have.status(200);\r",
+									"});\r",
+									"\r",
+									"pm.test(\"Response time is less than 1000ms\", function () {\r",
+									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
+									"});\r",
+									""
+								],
+								"type": "text/javascript",
+								"packages": {},
+								"requests": {}
+							}
+						}
+					],
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{authortoken}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [],
+						"body": {
+							"mode": "raw",
+							"raw": "{\r\n    \"recipeId\": 45,\r\n    \"userId\": 29,\r\n    \"rating\": 5\r\n}",
+							"options": {
+								"raw": {
+									"language": "json"
+								}
+							}
+						},
+						"url": {
+							"raw": "{{BaseURL}}/ratings",
+							"host": [
+								"{{BaseURL}}"
+							],
+							"path": [
+								"ratings"
 							]
 						}
 					},
@@ -1971,7 +3176,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"recipeId\": 259,\r\n    \"author\": \"ÉN\",\r\n    \"commentBody\": \"comment\"\r\n}",
+							"raw": "{\r\n    \"recipeId\": 61,\r\n    \"author\": \"Attila\",\r\n    \"commentBody\": \"comment\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2084,7 +3289,7 @@
 								},
 								{
 									"key": "categoryId",
-									"value": "16",
+									"value": "3",
 									"type": "text"
 								},
 								{
@@ -2200,7 +3405,7 @@
 								},
 								{
 									"key": "categoryId",
-									"value": "3",
+									"value": "4",
 									"type": "text"
 								},
 								{
@@ -2223,7 +3428,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "267"
+									"value": "75"
 								}
 							]
 						}
@@ -2277,7 +3482,7 @@
 							"variable": [
 								{
 									"key": "id",
-									"value": "72"
+									"value": "75"
 								}
 							]
 						}
@@ -2730,19 +3935,13 @@
 							}
 						},
 						"url": {
-							"raw": "{{BaseURL}}/auth/confirm-registration?token=c2dd7975-9bf0-47fe-8f98-a7d167d0a4d6",
+							"raw": "{{BaseURL}}/auth/confirm-registration",
 							"host": [
 								"{{BaseURL}}"
 							],
 							"path": [
 								"auth",
 								"confirm-registration"
-							],
-							"query": [
-								{
-									"key": "token",
-									"value": "c2dd7975-9bf0-47fe-8f98-a7d167d0a4d6"
-								}
 							]
 						}
 					},
