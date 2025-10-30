@@ -66,3 +66,7 @@ class LandingPageWebelements(object):
 
     def scroll_page_down(self):
         self.browser.find_element("tag name", "body").send_keys(Keys.PAGE_DOWN)
+
+
+    def actual_email(self):
+        return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//p[@class="text-muted"]'))).text
