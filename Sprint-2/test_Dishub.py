@@ -17,6 +17,6 @@ class TestLandingPage:
     def test_login(self):
         time.sleep(5)
         self.page.scroll_page_down()
-        self.page.input_email().send_keys("jycrnizcxvhhfnwehx@fxavaj.com")
-        self.page.input_password().send_keys("Surrender")
+        self.page.input_email().send_keys("holka.attila@freemail.hu")
+        self.page.input_password().send_keys("test1234")
         self.page.button_login().click()
