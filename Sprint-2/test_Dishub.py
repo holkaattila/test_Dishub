@@ -17,7 +17,7 @@ class TestLandingPage:
     def test_login(self):
         time.sleep(5)
         self.page.scroll_page_down()
-        self.page.input_email().send_keys("holka.attila@freemail.hu")
+        self.page.input_email().send_keys("test.user@gmail.com")
         self.page.input_password().send_keys("test1234")
         self.page.button_login().click()
-        assert self.page.actual_email() == "holka.attila@freemail.hu"
+        assert self.page.actual_email() == "test.user@gmail.com"
