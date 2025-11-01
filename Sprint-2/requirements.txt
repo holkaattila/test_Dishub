@@ -2,6 +2,4 @@ selenium
 webdriver-manager
 pytest
 pytest-html
-allure-pytest==2.13.0
-allure-python-commons==2.13.0
-namedlist==1.8
+allure-pytest
