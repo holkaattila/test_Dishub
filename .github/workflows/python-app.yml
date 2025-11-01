@@ -45,6 +45,14 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
+      # 🧹 Régi Allure és namedlist csomagok eltávolítása
+      - name: Remove old Allure and Namedlist modules
+        run: |
+          pip uninstall -y pytest-allure-adaptor || true
+          pip uninstall -y allure-pytest || true
+          pip uninstall -y namedlist || true
+      
+      
       # 4️⃣ Függőségek telepítése
       - name: Install dependencies
         working-directory: ./Sprint-2
