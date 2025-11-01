@@ -269,9 +269,3 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
-INSERT INTO `user` (`user_id`, `email`, `name`, `password`, `enabled`, `mfa_enabled`, `secret`) VALUES
-(99, 'holka.attila@freemail.hu', 'Attila', '$2a$10$D1lTuMv8Ck9LLpwhv.egrsD72vTHlEBX2YRzRLzeCxoza9m2fnZoG', _binary '', _binary '\0', NULL);
-
--- Give AUTHOR role (role_id = 3)
-INSERT INTO `user_role_junction` (`user_id`, `role_id`) VALUES
-(99, 3);
