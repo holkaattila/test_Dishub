@@ -269,3 +269,5 @@ UNLOCK TABLES;
 /*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
+INSERT INTO `user` (`user_id`, `email`, `name`, `password`, `enabled`, `mfa_enabled`, `secret`) VALUES
+(30, 'holka.attila@freemail.hu', 'Attila', '$2a$10$Dqeu3dAjpL8uKAAvaS3/7eMi2p0TssZjZilnfa2kFj', _binary '', _binary '\0', NULL);
