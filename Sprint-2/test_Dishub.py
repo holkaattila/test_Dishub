@@ -41,7 +41,7 @@ class TestLandingPage:
         self.author.new_recipe_cost(recipe["select_cost"]).click()
         self.page.scroll_page_down()
         self.author.add_all_ingredients(recipe["ingredients"])
-        self.author.image_upload("Sprint-2/sajttorta.jpg")
+        self.author.image_upload("sajttorta.jpg")
         self.author.new_recipe_instructions().send_keys(recipe["instructions"])
         self.page.scroll_page_down()
         self.author.button_submit()
