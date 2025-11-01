@@ -1,0 +1,81 @@
+from LandingPage import LandingPageWebelements
+import json
+import os
+from pathlib import Path
+
+from selenium.webdriver.common.by import By
+from selenium.webdriver.support.select import Select
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.common.action_chains import ActionChains
+
+
+
+class AuthorRoles(LandingPageWebelements):
+
+    def new_recipe(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "recipe-form-link"))).click()
+
+    def new_recipe_title(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "title")))
+
+    def new_recipe_subtitle(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "subtitle")))
+
+    def new_recipe_category(self, category_name):
+        categories = WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "categoryId")))
+        Select(categories).select_by_visible_text(category_name)
+
+    def new_recipe_preparation_time(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "preparation-time")))
+
+    def new_recipe_difficulty(self, difficult_level):
+        diff = WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, f'//label[text()="{difficult_level}"]')))
+        actions = ActionChains(self.browser)
+        actions.move_to_element(diff).pause(0.3).click().perform()
+        return diff
+
+    def new_recipe_cost(self, cost_level):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, f'//label[@for="{cost_level}"]')))
+
+
+    def new_recipe_ingredients(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "ingredients")))
+
+    def new_recipe_add_ingredients(self):
+        return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()="Add"]')))
+
+    def new_recipe_input_image(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "image")))
+
+    from pathlib import Path
+
+    def image_upload(self, file_name="Sprint-2/sajttorta.jpg"):
+        file_path = str(Path(file_name).resolve())
+        print("Uploading image from:", file_path)  # Debug
+        upload_input = WebDriverWait(self.browser, 5).until(
+            EC.element_to_be_clickable((By.ID, 'image'))
+        )
+        upload_input.send_keys(file_path)
+
+    def new_recipe_instructions(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "description")))
+
+    def load_recipe(self,file_name="Mintarecept.json"):
+        base_dir = os.path.dirname(os.path.abspath(__file__))
+        file_path = os.path.join(base_dir, file_name)
+        print("Looking for recipe file at:", file_path)
+        with open(file_path, encoding="utf-8") as f:
+            return json.load(f)
+
+    def add_all_ingredients(self, ingredients_list):
+        for ingredient in ingredients_list:
+            self.new_recipe_ingredients()
+            self.new_recipe_ingredients().clear()
+            self.new_recipe_ingredients().send_keys(ingredient)
+            self.new_recipe_add_ingredients().click()
+
+    def button_submit(self):
+        return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()=" Submit "]'))).click()
+
+
