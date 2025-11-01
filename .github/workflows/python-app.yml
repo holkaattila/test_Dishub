@@ -45,15 +45,6 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-            # 🧹 Teljes Allure és Namedlist törlés + cache tisztítás
-      - name: Clean environment before install
-        run: |
-          pip uninstall -y pytest-allure-adaptor || true
-          pip uninstall -y allure-pytest || true
-          pip uninstall -y namedlist || true
-          pip cache purge || true
-          rm -rf ~/.cache/pip || true
-          rm -rf /opt/hostedtoolcache/Python/3.10.19/x64/lib/python3.10/site-packages/namedlist* || true
 
       
       
@@ -61,10 +52,8 @@ jobs:
       - name: Install dependencies
         working-directory: ./Sprint-2
         run: |
-          python -m pip install --upgrade pip setuptools wheel
-          pip install --upgrade --force-reinstall namedlist==1.8 allure-pytest==2.13.0
-          pip install --upgrade --force-reinstall -r requirements.txt
-          pip show namedlist
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
 
 
       # 5️⃣ Ellenőrzés, hogy az Allure plugin települt-e
