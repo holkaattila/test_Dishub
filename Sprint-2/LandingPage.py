@@ -2,8 +2,10 @@ from selenium import webdriver
 from selenium.webdriver import ActionChains, Keys
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support.select import Select
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
+
 
 
 URL = 'http://localhost:4200/landing-page'
@@ -23,20 +25,25 @@ class LandingPageWebelements(object):
         pass
         #self.browser.quit()
 
+    def menu(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//div[@class="inner"]'))).click()
+
     def recipes(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "recipe-list-link")))
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "recipe-list-link")))
 
-    def landing(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "landing-page-link")))
+    def home(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "landing-page-link")))
 
-    def authentication(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "auth")))
+    def profile(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "about-link")))
+
+    def contact(self):
+        return WebDriverWait(self.browser,5).until(EC.element_to_be_clickable((By.ID, "contact")))
+
 
     def filter(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "filter-form-link")))
 
-    def profile(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "user-profile")))
 
     def input_search_(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.XPATH, '//input[@placeholder="Search"]')))
@@ -59,14 +66,16 @@ class LandingPageWebelements(object):
     def input_name(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "name")))
 
-    # def get_email(self):
-    #     self.browser.get("https://10minutemail.com/")
-    #     WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//p[text()="Beleegyezés"]'))).click()
-    #     return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//span[@class="copy_icon"]'))).click()
 
     def scroll_page_down(self):
         self.browser.find_element("tag name", "body").send_keys(Keys.PAGE_DOWN)
 
+    def recipe_of_the_day(self):
+        return WebDriverWait(self.browser, 15).until(EC.presence_of_all_elements_located((By.XPATH, '//img[@class="recipe-of-day__img"]')))
+
 
     def actual_email(self):
         return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//p[@class="text-muted"]'))).text
+
+
+
