@@ -256,7 +256,7 @@ CREATE TABLE `user_role_junction` (
 
 LOCK TABLES `user_role_junction` WRITE;
 /*!40000 ALTER TABLE `user_role_junction` DISABLE KEYS */;
-INSERT INTO `user_role_junction` VALUES (2,2),(3,2),(4,2),(5,2),(6,2),(7,2),(8,2),(9,2),(11,2),(16,2),(18,2),(21,2),(24,3),(25,2),(26,2),(27,2),(1,3),(2,3),(3,3),(6,3),(18,3),(25,3),(27,3)(28,3);
+INSERT INTO `user_role_junction` VALUES (2,2),(3,2),(4,2),(5,2),(6,2),(7,2),(8,2),(9,2),(11,2),(16,2),(18,2),(21,2),(24,3),(25,2),(26,2),(27,2),(1,3),(2,3),(3,3),(6,3),(18,3),(25,3),(27,3),(28,3);
 /*!40000 ALTER TABLE `user_role_junction` ENABLE KEYS */;
 UNLOCK TABLES;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;
