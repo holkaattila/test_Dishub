@@ -45,12 +45,16 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # 🧹 Régi Allure és namedlist csomagok eltávolítása
-      - name: Remove old Allure and Namedlist modules
+            # 🧹 Teljes Allure és Namedlist törlés + cache tisztítás
+      - name: Clean environment before install
         run: |
           pip uninstall -y pytest-allure-adaptor || true
           pip uninstall -y allure-pytest || true
           pip uninstall -y namedlist || true
+          pip cache purge || true
+          rm -rf ~/.cache/pip || true
+          rm -rf /opt/hostedtoolcache/Python/3.10.19/x64/lib/python3.10/site-packages/namedlist* || true
+
       
       
       # 4️⃣ Függőségek telepítése
