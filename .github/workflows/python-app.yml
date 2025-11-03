@@ -33,6 +33,16 @@ jobs:
         with:
           compose-file: "./Sprint-2/compose.yaml"
 
+      # 🕓 VÁRJ, amíg az adatbázis teljesen elindul
+      - name: Wait for database to be ready
+        run: sleep 25
+
+      # 🧱 Saját adatbázis betöltése dump fájlból (adatokkal együtt)
+      - name: Import database dump
+        run: |
+          docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
+          
+
       # 4️⃣ Függőségek telepítése a Sprint-2 mappából
       - name: Install dependencies
         working-directory: ./Sprint-2
