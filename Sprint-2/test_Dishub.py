@@ -1,35 +1,49 @@
 import time
-import os
+import pytest
 from Author_roles import AuthorRoles
 from LandingPage import LandingPageWebelements
 
+@pytest.fixture(scope="class")
+def logged_in_browser(request): # Böngésző indítása
+    page = LandingPageWebelements()
+    page.setup_method()
+    author = AuthorRoles()
+    author.browser = page.browser
+
+    Teszt_email = "holka.attila@freemail.hu"
+    Teszt_password = "test1234"
+
+    page.scroll_page_down()     # Bejelentkezés
+    page.input_email().send_keys(Teszt_email)
+    page.input_password().send_keys(Teszt_password)
+    page.button_login().click()
+    assert page.actual_email() == Teszt_email # Ellenőrzés
+
+    request.cls.page = page     # Állapot átadása a tesztosztálynak
+    request.cls.author = author
+
+    yield
+    page.teardown_method()      # Böngésző bezárása az összes teszt után
+
+
+
+
 class TestLandingPage:
+    page: LandingPageWebelements
+    author: AuthorRoles
 
-    def setup_method(self):
-        self.page = LandingPageWebelements()
-        self.page.setup_method()
-        self.author = AuthorRoles()
-        self.author.browser = self.page.browser
-
-    def teardown_method(self):
-        self.page.teardown_method()
-
-
-
-    def test_login(self):
-        time.sleep(5)
-        self.page.scroll_page_down()
-        self.page.input_email().send_keys("holka.attila@freemail.hu")
-        self.page.input_password().send_keys("test1234")
-        self.page.button_login().click()
-        assert self.page.actual_email() == "holka.attila@freemail.hu"
 
     def test_recipe_of_the_day(self):
-        self.page.recipe_of_the_day()
-        assert len(self.page.recipe_of_the_day()) == 3
+        page = LandingPageWebelements()
+        page.setup_method()
 
+        recipes = page.recipe_of_the_day()
+        assert len(recipes) == 3
+        page.teardown_method()
+
+
+    @pytest.mark.usefixtures("logged_in_browser")
     def test_create_recipe(self):
-        self.test_login()
         self.page.menu()
         self.author.new_recipe()
         recipe = self.author.load_recipe()
@@ -44,4 +58,16 @@ class TestLandingPage:
         self.author.image_upload("sajttorta.jpg")
         self.author.new_recipe_instructions().send_keys(recipe["instructions"])
         self.page.scroll_page_down()
+        self.page.scroll_page_down()
         self.author.button_submit()
+        message = self.author.succes_message()
+        assert message == "Recipe saved successfully.", f"Unexpected message: {message}"
+        self.page.menu()
+        time.sleep(1)
+        self.page.profile()
+        self.author.button_my_active_recipes()
+        active_titles = self.author.list_of_active_recipes()
+        assert recipe["Recipe_title"] in active_titles,\
+        f"A recept '{recipe['Recipe_title']}' nem található az aktív receptek között: {active_titles}"
+
+
