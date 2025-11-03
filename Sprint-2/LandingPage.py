@@ -35,7 +35,7 @@ class LandingPageWebelements(object):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "landing-page-link")))
 
     def profile(self):
-        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "about-link")))
+        return WebDriverWait(self.browser, 10).until(EC.element_to_be_clickable((By.XPATH, '//li[text()="Profile"]'))).click()
 
     def contact(self):
         return WebDriverWait(self.browser,5).until(EC.element_to_be_clickable((By.ID, "contact")))

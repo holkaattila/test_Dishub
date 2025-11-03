@@ -78,4 +78,16 @@ class AuthorRoles(LandingPageWebelements):
     def button_submit(self):
         return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()=" Submit "]'))).click()
 
+    def succes_message(self):
+        message_locator = (By.ID, "message")
+        WebDriverWait(self.browser, 5).until(EC.visibility_of_element_located(message_locator))
+        message_text = self.browser.find_element(*message_locator).text
+        return message_text
 
+
+    def button_my_active_recipes(self):
+        return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//p[text()="My Active Recipes"]'))).click()
+
+    def list_of_active_recipes(self):
+        recipes = WebDriverWait(self.browser, 5).until(EC.visibility_of_all_elements_located((By.XPATH, '//td[@class="col-5"]')))
+        return [r.text.strip() for r in recipes]
