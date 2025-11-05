@@ -22,7 +22,7 @@ class LandingPageWebelements(object):
         self.browser = webdriver.Chrome(options=options)
         self.browser.maximize_window()
         self.browser.get(URL)
-        self.browser.set_window_size(1200, 1000)
+        self.browser.set_window_size(1200, 1200)
 
     def teardown_method(self):
         pass
@@ -86,7 +86,11 @@ class LandingPageWebelements(object):
     def registration(self, email, name, password):
         time.sleep(1)
         self.scroll_page_down()
-        self.button_sign_up().click()
+
+        sign_up = self.button_sign_up()
+        actions = ActionChains(self.browser)
+        actions.scroll_to_element(sign_up).click(self.button_sign_up())
+        actions.perform()
         self.input_name().send_keys(name)
         self.input_email().send_keys(email)
         self.input_password().send_keys(password)
