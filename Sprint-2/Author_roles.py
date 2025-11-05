@@ -75,12 +75,10 @@ class AuthorRoles(LandingPageWebelements):
             self.new_recipe_ingredients()
             self.new_recipe_ingredients().clear()
             self.new_recipe_ingredients().send_keys(ingredient)
-            self.new_recipe_add_ingredients().click()
-            ingredients_button = self.new_recipe_add_ingredients()
-            actions = ActionChains(self.browser)
-            actions.scroll_to_element(ingredients_button).perform()
+
+            self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", self.new_recipe_add_ingredients())
             time.sleep(0.5)
-            ingredients_button.click()
+            self.new_recipe_add_ingredients().click()
 
     def button_submit(self):
         return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()=" Submit "]'))).click()
