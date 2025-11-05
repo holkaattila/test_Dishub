@@ -18,9 +18,9 @@ class LandingPageWebelements(object):
         options = Options()
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
-        # options.add_argument("--headless")
+        options.add_argument("--headless")
         self.browser = webdriver.Chrome(options=options)
-        # self.browser.maximize_window()
+        self.browser.maximize_window()
         self.browser.get(URL)
         self.browser.set_window_size(1200, 1200)
 
