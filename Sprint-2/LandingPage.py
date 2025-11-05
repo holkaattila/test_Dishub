@@ -1,5 +1,5 @@
 import time
-
+import os
 import mysql.connector
 from selenium import webdriver
 from selenium.webdriver import ActionChains, Keys
@@ -97,7 +97,7 @@ class LandingPageWebelements(object):
         self.input_password().send_keys(password)
         self.button_submit_new_user()
 
-        host = "database"
+        host = "database" if os.getenv("GITHUB_ACTIONS") else "localhost"
         database = "blog"
 
         try:
@@ -114,7 +114,7 @@ class LandingPageWebelements(object):
         except mysql.connector.Error as err:
             print(f"[ERROR] Database update failed: {err}")
         finally:
-            if conn.is_connected():
+            if 'conn' in locals() and conn.is_connected():
                 cursor.close()
                 conn.close()
 
