@@ -81,7 +81,13 @@ class AuthorRoles(LandingPageWebelements):
             self.new_recipe_add_ingredients().click()
 
     def button_submit(self):
-        return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()=" Submit "]'))).click()
+        button = WebDriverWait(self.browser, 10).until(
+            EC.element_to_be_clickable((By.XPATH, '//button[contains(text(), "Submit")]'))
+        )
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", button)
+        time.sleep(0.5)  # kis várakozás a scroll után
+        button.click()
+
 
     def succes_message(self):
         message_locator = (By.ID, "message")
@@ -94,5 +100,5 @@ class AuthorRoles(LandingPageWebelements):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//p[text()="My Active Recipes"]'))).click()
 
     def list_of_active_recipes(self):
-        recipes = WebDriverWait(self.browser, 5).until(EC.visibility_of_all_elements_located((By.XPATH, '//td[@class="col-5"]')))
+        recipes = WebDriverWait(self.browser, 15).until(EC.visibility_of_all_elements_located((By.XPATH, '//td[@class="col-5"]')))
         return [r.text.strip() for r in recipes]
