@@ -3,3 +3,4 @@ webdriver-manager
 pytest
 pytest-html
 allure-pytest
+mysql-connector-python==9.0.0
