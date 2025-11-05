@@ -89,8 +89,9 @@ class LandingPageWebelements(object):
 
         sign_up = self.button_sign_up()
         actions = ActionChains(self.browser)
-        actions.scroll_to_element(sign_up).click(self.button_sign_up())
-        actions.perform()
+        actions.scroll_to_element(sign_up).perform()
+        time.sleep(0.5)
+        sign_up.click()
         self.input_name().send_keys(name)
         self.input_email().send_keys(email)
         self.input_password().send_keys(password)
