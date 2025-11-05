@@ -7,26 +7,21 @@ def pytest_runtest_makereport(item, call):
     outcome = yield
     report = outcome.get_result()
 
-    if report.when == "call" and report.failed:
-        # Először próbáljuk meg az instance-ot (ez a konkrét tesztpéldány)
-        instance = getattr(item, "instance", None)
-        driver = None
+    # Csak akkor próbál screenshotot készíteni, ha bukott
+    if report.failed:
+        # 1️⃣ Ha van "self" példány a tesztben (pl. self.page)
+        test_instance = getattr(item, "instance", None)
 
-        if instance:
-            # 1️⃣ Közvetlenül self.browser
-            if hasattr(instance, "browser"):
-                driver = instance.browser
-            # 2️⃣ Vagy self.page.browser
-            elif hasattr(instance, "page") and hasattr(instance.page, "browser"):
-                driver = instance.page.browser
-
-        if driver:
-            try:
-                png = driver.get_screenshot_as_png()
-                allure.attach(
-                    png,
-                    name=f"Failure_{item.name}",
-                    attachment_type=allure.attachment_type.PNG
-                )
-            except Exception as e:
-                print(f"[Allure Screenshot] Hiba a screenshot mentésekor: {e}")
+        # 2️⃣ Ellenőrizd, hogy van-e benne browser
+        if test_instance and hasattr(test_instance, "page"):
+            page = getattr(test_instance, "page", None)
+            if page and hasattr(page, "browser"):
+                try:
+                    allure.attach(
+                        page.browser.get_screenshot_as_png(),
+                        name=f"Failure_{item.name}",
+                        attachment_type=allure.attachment_type.PNG
+                    )
+                    print(f"[Allure Screenshot] Mentve: {item.name}")
+                except Exception as e:
+                    print(f"[Allure Screenshot] Hiba a mentéskor: {e}")
