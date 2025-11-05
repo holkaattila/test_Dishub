@@ -1,3 +1,5 @@
+import time
+
 from LandingPage import LandingPageWebelements
 import json
 import os
@@ -74,6 +76,11 @@ class AuthorRoles(LandingPageWebelements):
             self.new_recipe_ingredients().clear()
             self.new_recipe_ingredients().send_keys(ingredient)
             self.new_recipe_add_ingredients().click()
+            ingredients_button = self.new_recipe_add_ingredients()
+            actions = ActionChains(self.browser)
+            actions.scroll_to_element(ingredients_button).perform()
+            time.sleep(0.5)
+            ingredients_button.click()
 
     def button_submit(self):
         return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()=" Submit "]'))).click()
