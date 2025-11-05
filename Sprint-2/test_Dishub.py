@@ -50,7 +50,7 @@ class TestLandingPage:
 
         self.page.registration(email = "Teszt@email.com", name = "tesztuser", password="test1234")
 
-    # @allure.
+
     @pytest.mark.usefixtures("logged_in_browser")
     def test_create_recipe(self):
         self.page.menu()
