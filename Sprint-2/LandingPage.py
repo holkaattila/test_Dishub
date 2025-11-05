@@ -92,7 +92,7 @@ class LandingPageWebelements(object):
         self.input_password().send_keys(password)
         self.button_submit_new_user()
 
-        host = "localhost"
+        host = "database"
         database = "blog"
 
         try:
