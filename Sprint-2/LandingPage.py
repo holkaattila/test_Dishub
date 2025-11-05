@@ -1,3 +1,6 @@
+import time
+
+import mysql.connector
 from selenium import webdriver
 from selenium.webdriver import ActionChains, Keys
 from selenium.webdriver.chrome.options import Options
@@ -15,7 +18,7 @@ class LandingPageWebelements(object):
         options = Options()
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
-        options.add_argument("--headless")
+        # options.add_argument("--headless")
         self.browser = webdriver.Chrome(options=options)
         self.browser.maximize_window()
         self.browser.get(URL)
@@ -66,6 +69,9 @@ class LandingPageWebelements(object):
     def input_name(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "name")))
 
+    def button_submit_new_user(self):
+        return WebDriverWait(self.browser, 5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()="Submit"]'))).click()
+
 
     def scroll_page_down(self):
         self.browser.find_element("tag name", "body").send_keys(Keys.PAGE_DOWN)
@@ -76,6 +82,36 @@ class LandingPageWebelements(object):
 
     def actual_email(self):
         return WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//p[@class="text-muted"]'))).text
+
+    def registration(self, email, name, password):
+        time.sleep(1)
+        self.scroll_page_down()
+        self.button_sign_up().click()
+        self.input_name().send_keys(name)
+        self.input_email().send_keys(email)
+        self.input_password().send_keys(password)
+        self.button_submit_new_user()
+
+        host = "localhost"
+        database = "blog"
+
+        try:
+            conn = mysql.connector.connect(
+                host=host,
+                user="root",
+                password="test1234",
+                database=database
+            )
+            cursor = conn.cursor()
+            cursor.execute("UPDATE users SET enabled = 1 WHERE email = %s;", (email,))
+            conn.commit()
+            print(f"[INFO] User '{email}' enabled successfully in database '{database}'.")
+        except mysql.connector.Error as err:
+            print(f"[ERROR] Database update failed: {err}")
+        finally:
+            if conn.is_connected():
+                cursor.close()
+                conn.close()
 
 
 
