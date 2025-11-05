@@ -18,7 +18,7 @@ class LandingPageWebelements(object):
         options = Options()
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
-        options.add_argument("--headless")
+        # options.add_argument("--headless")
         self.browser = webdriver.Chrome(options=options)
         # self.browser.maximize_window()
         self.browser.get(URL)
@@ -119,4 +119,6 @@ class LandingPageWebelements(object):
                 conn.close()
 
 
+    def wait_for_url(self, expected_url, timeout=10):
+        WebDriverWait(self.browser, 10).until(lambda driver: expected_url in driver.current_url)
 
