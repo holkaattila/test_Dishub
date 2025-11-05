@@ -19,10 +19,11 @@ class LandingPageWebelements(object):
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
         options.add_argument("--headless")
+        options.add_argument("--window-size=1920,1080")
         self.browser = webdriver.Chrome(options=options)
-        self.browser.maximize_window()
+        # self.browser.maximize_window()
         self.browser.get(URL)
-        self.browser.set_window_size(1200, 1200)
+        # self.browser.set_window_size(1200, 1200)
 
     def teardown_method(self):
         pass
