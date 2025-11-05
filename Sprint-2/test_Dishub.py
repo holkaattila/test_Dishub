@@ -135,6 +135,52 @@ class TestLandingPage(BaseTest):
         assert "authentication" in self.page.browser.current_url, \
             "Regisztráció után nem az authentication oldalra irányított."
 
+    def test_registration_with_invalid_email(self):
+        self.page.registration(
+            email="Te",
+            name="Tesztuser",
+            password="test1234"
+        )
+        assert self.page.error_message_for_registration() == "The provided email is too short. It should be at least 3 characters.", \
+        "Nem megfelelő üzenet jelenik meg"
+
+    def test_registration_with_invalid_name(self):
+        self.page.registration(
+            email="Tesztuser@teszt.com",
+            name="Te",
+            password="test1234"
+        )
+        assert self.page.error_message_for_registration() == "The provided name is too short. It should be at least 3 characters.", \
+        "Nem jelenik meg a hibaüzenet"
+
+    def test_registration_with_invalid_password(self):
+        self.page.registration(
+            email="Tesztuser@teszt.com",
+            name="Tester",
+            password="te"
+        )
+        assert self.page.error_message_for_registration() == "Password must contain at least 8 characters, 1 upper case letter, and 1 special character.", \
+        "Nem jelenik meg a hibaüzenet"
+
+    def test_login_with_invalid_name(self, email="holka.invalid@freemail.hu", password="test1234"):
+        self.page.scroll_page_down()
+        self.page.input_email().send_keys(email)
+        self.page.input_password().send_keys(password)
+        self.page.button_login().click()
+        assert self.page.error_message_for_login() == "Invalid username or password. Please try again", \
+        "Nem jelenik meg hibaüzenet"
+
+    def test_login_with_invalid_password(self, email="holka.attila@freemail.hu", password="invalid"):
+        self.page.scroll_page_down()
+        self.page.input_email().send_keys(email)
+        self.page.input_password().send_keys(password)
+        self.page.button_login().click()
+        assert self.page.error_message_for_login() == "Invalid username or password. Please try again", \
+        "Nem jelenik meg hibaüzenet"
+
+
+
+
 
 class TestAuthorFunctions(BaseTest):
     """Bejelentkezett felhasználó funkcióinak tesztelése."""

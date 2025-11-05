@@ -122,3 +122,10 @@ class LandingPageWebelements(object):
     def wait_for_url(self, expected_url, timeout=10):
         WebDriverWait(self.browser, 10).until(lambda driver: expected_url in driver.current_url)
 
+    def error_message_for_registration(self):
+        message = WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.TAG_NAME, "small")))
+        return message.text
+
+    def error_message_for_login(self):
+        message = WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//div[@class="is-invalid text-danger ng-star-inserted"]')))
+        return message.text
