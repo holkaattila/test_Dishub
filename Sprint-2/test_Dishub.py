@@ -60,11 +60,8 @@ class TestLandingPage(BaseTest):
         )
         error = self.page.error_message_for_registration()
         expected = "The provided name is too short. It should be at least 3 characters."
+        assert error == expected, f"Nem jelent meg, vagy nem megfelelő a hibaüzenet: {error}"
 
-        if error is None:
-            pytest.skip(" A hibaüzenet nem jelent meg, a tesztet kihagyjuk.")
-        elif error != expected:
-            pytest.xfail(f" A hibaüzenet eltér: {error}")
 
     def test_registration_with_invalid_password(self):
         self.page.registration(

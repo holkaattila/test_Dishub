@@ -145,3 +145,4 @@ class LandingPageWebelements(object):
         message = WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//div[@class="is-invalid text-danger ng-star-inserted"]')))
         return message.text
 
+
