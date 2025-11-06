@@ -2,6 +2,7 @@ import allure
 import pytest
 from Author_roles import AuthorRoles
 from LandingPage import LandingPageWebelements
+from conftest import save_screenshot
 
 
 class BaseTest:
@@ -10,6 +11,7 @@ class BaseTest:
         self.page = LandingPageWebelements()
         self.page.setup_method()
         self.author = AuthorRoles(self.page)  # ✅ átadjuk a page-et
+
 
     def teardown_method(self):
         """Böngésző bezárása minden teszt után."""
