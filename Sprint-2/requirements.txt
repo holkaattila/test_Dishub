@@ -2,5 +2,5 @@ selenium
 webdriver-manager
 pytest
 pytest-html
-pytest-allure-adaptor
 allure-pytest
+mysql-connector-python==9.0.0
