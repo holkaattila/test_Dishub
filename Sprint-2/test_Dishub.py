@@ -2,8 +2,6 @@ import allure
 import pytest
 from Author_roles import AuthorRoles
 from LandingPage import LandingPageWebelements
-from conftest import save_screenshot
-
 
 class BaseTest:
     """Alaposztály minden teszthez – kezeli a böngészőt."""
