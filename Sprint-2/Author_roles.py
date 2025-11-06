@@ -15,6 +15,15 @@ from selenium.webdriver.common.action_chains import ActionChains
 
 class AuthorRoles(LandingPageWebelements):
 
+    def __init__(self, page: LandingPageWebelements):
+        """
+        Author szerepkörhöz tartozó funkciók.
+        A page paraméter a LandingPageWebelements példány,
+        amin keresztül elérhető a böngésző.
+        """
+        self.page = page
+        self.browser = page.browser
+
     def new_recipe(self):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "recipe-form-link"))).click()
 
@@ -102,3 +111,38 @@ class AuthorRoles(LandingPageWebelements):
     def list_of_active_recipes(self):
         recipes = WebDriverWait(self.browser, 15).until(EC.visibility_of_all_elements_located((By.XPATH, '//td[@class="col-5"]')))
         return [r.text.strip() for r in recipes]
+
+
+    def create_recipe_flow(self):
+        """Teljes folyamat egy új recept létrehozásához és mentéséhez."""
+        self.menu()
+        self.new_recipe()
+
+        recipe = self.load_recipe()
+        self.new_recipe_title().send_keys(recipe["Recipe_title"])
+        self.new_recipe_subtitle().send_keys(recipe["Subtitle"])
+        self.new_recipe_category(recipe["Category"])
+        self.new_recipe_preparation_time().send_keys(recipe["preparation_Time"])
+        self.new_recipe_difficulty(recipe["select_difficulty"]).click()
+        self.new_recipe_cost(recipe["select_cost"]).click()
+
+        self.scroll_page_down()
+        self.add_all_ingredients(recipe["ingredients"])
+        self.image_upload("sajttorta.jpg")
+        self.new_recipe_instructions().send_keys(recipe["instructions"])
+
+        self.scroll_page_down()
+        self.button_submit()
+        message = self.succes_message()
+
+        return message, recipe
+
+
+    def is_recipe_present_in_active(self, recipe_title: str) -> bool:
+        """Ellenőrzi, hogy a recept megjelenik-e az aktív receptek között."""
+        self.menu()
+        time.sleep(1)
+        self.profile()
+        self.button_my_active_recipes()
+        active_titles = self.list_of_active_recipes()
+        return recipe_title in active_titles
