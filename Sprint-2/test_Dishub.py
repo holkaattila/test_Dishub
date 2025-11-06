@@ -9,8 +9,7 @@ class BaseTest:
     def setup_method(self):
         self.page = LandingPageWebelements()
         self.page.setup_method()
-        self.author = AuthorRoles()
-        self.author.browser = self.page.browser
+        self.author = AuthorRoles(self.page)  # ✅ átadjuk a page-et
 
     def teardown_method(self):
         """Böngésző bezárása minden teszt után."""
@@ -25,6 +24,7 @@ class BaseTest:
         assert self.page.actual_email() == email, "Sikertelen bejelentkezés!"
 
 
+
 class TestLandingPage(BaseTest):
     """Landing Page funkciók tesztelése (login nélkül)."""
 
@@ -34,7 +34,7 @@ class TestLandingPage(BaseTest):
 
     def test_registration(self):
         self.page.registration(
-            email="Teszt004@email.com",
+            email="Teszt005@email.com",
             name="tesztuser",
             password="test1234"
         )
