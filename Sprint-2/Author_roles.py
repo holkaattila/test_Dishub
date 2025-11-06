@@ -1,5 +1,7 @@
 import time
 
+from selenium.common import TimeoutException
+
 from LandingPage import LandingPageWebelements
 import json
 import os
@@ -146,3 +148,33 @@ class AuthorRoles(LandingPageWebelements):
         self.button_my_active_recipes()
         active_titles = self.list_of_active_recipes()
         return recipe_title in active_titles
+
+    from selenium.common.exceptions import TimeoutException
+    from selenium.webdriver.support.ui import WebDriverWait
+    from selenium.webdriver.support import expected_conditions as EC
+    from selenium.webdriver.common.by import By
+
+
+    def is_recipe_present_in_search(self, recipe_title: str) -> bool:
+        """
+        Megkeresi a megadott recept nevét a keresőmező segítségével.
+        Visszatér True-val, ha a recept megjelenik a találatok között.
+        """
+        search_input = self.page.input_search_()
+        search_input.clear()
+        search_input.send_keys(recipe_title)
+        self.page.button_search().click()
+
+        # Várunk, amíg betöltődnek a találatok
+        try:
+            WebDriverWait(self.browser, 10).until(
+                EC.presence_of_element_located((By.XPATH, '//div[contains(@class, "recipe-list")]'))
+            )
+
+            # Most megnézzük, van-e a cím a találatokban
+            elements = self.browser.find_elements(By.XPATH, f'//*[contains(text(), "{recipe_title}")]')
+            return len(elements) > 0
+        except TimeoutException:
+            print(f"[WARN] A keresés nem adott vissza találatot {recipe_title} névre.")
+            return False
+
