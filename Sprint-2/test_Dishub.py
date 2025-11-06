@@ -1,4 +1,5 @@
-import time
+
+
 import pytest
 from Author_roles import AuthorRoles
 from LandingPage import LandingPageWebelements
@@ -92,48 +93,6 @@ class TestLandingPage(BaseTest):
 
 
 
-
-
-# class TestAuthorFunctions(BaseTest):
-#     """Bejelentkezett felhasználó funkcióinak tesztelése."""
-#
-#     def test_create_recipe(self):
-#         self.login()  # használja a BaseTest login metódusát
-#         self.page.menu()
-#         self.author.new_recipe()
-#         recipe = self.author.load_recipe()
-#         self.author.new_recipe_title().send_keys(recipe["Recipe_title"])
-#         self.author.new_recipe_subtitle().send_keys(recipe["Subtitle"])
-#         self.author.new_recipe_category(recipe["Category"])
-#         self.author.new_recipe_preparation_time().send_keys(recipe["preparation_Time"])
-#         self.author.new_recipe_difficulty(recipe["select_difficulty"]).click()
-#         self.author.new_recipe_cost(recipe["select_cost"]).click()
-#         self.page.scroll_page_down()
-#         self.author.add_all_ingredients(recipe["ingredients"])
-#         self.author.image_upload("sajttorta.jpg")
-#         self.author.new_recipe_instructions().send_keys(recipe["instructions"])
-#         self.page.scroll_page_down()
-#         self.author.button_submit()
-#         message = self.author.succes_message()
-#         assert message == "Recipe saved successfully.", f"Unexpected message: {message}"
-#
-#         # mentjük a receptet, hogy a következő teszt lássa
-#         self.saved_recipe = recipe
-#
-#     def test_new_recipe_present(self):
-#         self.login()
-#         recipe = getattr(self, "saved_recipe", self.author.load_recipe())
-#         self.page.menu()
-#         time.sleep(1)
-#         self.page.profile()
-#         self.author.button_my_active_recipes()
-#         active_titles = self.author.list_of_active_recipes()
-#         assert recipe["Recipe_title"] in active_titles, \
-#             f"A recept '{recipe['Recipe_title']}' nem található az aktív receptek között: {active_titles}"
-
-
-from Author_roles import AuthorRoles
-
 class TestAuthorFunctions(BaseTest):
 
     def setup_method(self):
@@ -152,3 +111,12 @@ class TestAuthorFunctions(BaseTest):
         recipe = getattr(self, "saved_recipe", self.roles.load_recipe())
         assert self.roles.is_recipe_present_in_active(recipe["Recipe_title"]), \
             f"A recept '{recipe['Recipe_title']}' nem található az aktív receptek között."
+
+    def test_recipe_search(self):
+        recipe = getattr(self, "saved_recipe", self.roles.load_recipe())
+
+        assert self.roles.is_recipe_present_in_search(recipe["Recipe_title"]), \
+            f"A keresés nem találta meg a receptet: {recipe['Recipe_title']}"
+
+
+
