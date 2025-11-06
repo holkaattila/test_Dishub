@@ -70,8 +70,12 @@ class LandingPageWebelements(object):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "name")))
 
     def button_submit_new_user(self):
-        return WebDriverWait(self.browser, 5).until(EC.visibility_of_element_located((By.XPATH, '//button[text()="Submit"]'))).click()
-
+        button = WebDriverWait(self.browser, 10).until(
+            EC.element_to_be_clickable((By.XPATH, '//button[text()="Submit"]'))
+        )
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", button)
+        time.sleep(0.5)
+        button.click()
 
     def scroll_page_down(self):
         self.browser.find_element("tag name", "body").send_keys(Keys.PAGE_DOWN)
