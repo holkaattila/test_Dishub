@@ -27,6 +27,9 @@ jobs:
         with:
           python-version: "3.10"
 
+      - name: Clear pip cache
+        run: pip cache purge
+
       # 3️⃣ Docker Compose futtatása (adatbázis, backend stb.)
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
@@ -43,18 +46,21 @@ jobs:
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
 
-      # 4️⃣ Függőségek telepítése a Sprint-2 mappából
+      
+      
+      # 4️⃣ Függőségek telepítése
       - name: Install dependencies
         working-directory: ./Sprint-2
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install allure-pytest
+
 
       # 5️⃣ Ellenőrzés, hogy az Allure plugin települt-e
-      - name: Check installed packages
-        working-directory: ./Sprint-2
-        run: pip list | grep allure || true
+      - name: Print Allure and Namedlist versions
+        run: |
+          pip show allure-pytest || echo "allure-pytest not found"
+          pip show namedlist || echo "namedlist not found"
 
       # 6️⃣ Kódellenőrzés (opcionális)
       - name: Lint with flake8
