@@ -127,7 +127,7 @@ class TestLandingPage(BaseTest):
 
     def test_registration(self):
         self.page.registration(
-            email="Teszt003@email.com",
+            email="Teszt004@email.com",
             name="tesztuser",
             password="test1234"
         )
@@ -141,10 +141,10 @@ class TestLandingPage(BaseTest):
             name="Tesztuser",
             password="test1234"
         )
-        assert self.page.error_message_for_registration() == "The provided email is too short. It should be at least 3 characters.", \
-        "Nem megfelelő üzenet jelenik meg"
+        assert  self.page.error_message_for_registration() == "The provided email is too short. It should be at least 3 characters."
 
-    def test_registration_with_invalid_name(self):
+
+    def test_registration_with_invalid_name(self):      #ezt kell kijavítani a email-es átment
         self.page.registration(
             email="Tesztuser@teszt.com",
             name="Te",

@@ -2,6 +2,7 @@ import time
 import os
 import mysql.connector
 from selenium import webdriver
+from selenium.common import TimeoutException
 from selenium.webdriver import ActionChains, Keys
 from selenium.webdriver.chrome.options import Options
 from selenium.webdriver.common.by import By
@@ -25,8 +26,7 @@ class LandingPageWebelements(object):
         self.browser.set_window_size(1200, 1200)
 
     def teardown_method(self):
-        pass
-        #self.browser.quit()
+        self.browser.quit()
 
     def menu(self):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//div[@class="inner"]'))).click()
@@ -127,9 +127,17 @@ class LandingPageWebelements(object):
         WebDriverWait(self.browser, 10).until(lambda driver: expected_url in driver.current_url)
 
     def error_message_for_registration(self):
-        message = WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.TAG_NAME, "small")))
-        return message.text
+        """Visszaadja a regisztrációs hibaüzenet szövegét, ha van, különben None-t."""
+        try:
+            message = WebDriverWait(self.browser, 5).until(
+                EC.visibility_of_element_located((By.TAG_NAME, "small"))
+            )
+            text = message.text
+            return text if text else None
+        except TimeoutException:
+            return None
 
     def error_message_for_login(self):
         message = WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//div[@class="is-invalid text-danger ng-star-inserted"]')))
         return message.text
+
