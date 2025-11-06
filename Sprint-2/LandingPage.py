@@ -26,8 +26,8 @@ class LandingPageWebelements(object):
         self.browser.set_window_size(1200, 1200)
 
     def teardown_method(self):
-        # self.browser.quit()
-        pass
+        self.browser.quit()
+
     def menu(self):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//div[@class="inner"]'))).click()
 
