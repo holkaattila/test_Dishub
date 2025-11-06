@@ -149,11 +149,6 @@ class AuthorRoles(LandingPageWebelements):
         active_titles = self.list_of_active_recipes()
         return recipe_title in active_titles
 
-    from selenium.common.exceptions import TimeoutException
-    from selenium.webdriver.support.ui import WebDriverWait
-    from selenium.webdriver.support import expected_conditions as EC
-    from selenium.webdriver.common.by import By
-
 
     def is_recipe_present_in_search(self, recipe_title: str) -> bool:
         """
