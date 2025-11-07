@@ -40,7 +40,7 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # Polling a localhost:8080 címen
+      # Polling a localhost:8080 címen a host nézetéből
       - name: Wait for backend API to be ready (localhost check)
         timeout-minutes: 5
         run: |
@@ -71,12 +71,13 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ KRITIKUS JAVÍTÁS: Mappánkénti futtatás (Csere a saját mappaneveidre!)
+      # 1️⃣ KRITIKUS JAVÍTÁS: Mappánkénti futtatás a sorrend és token mentés garantálására
+      # --- CSERÉLD KI A MAPPANEVEKET A SAJÁTODRA! ---
       - name: Run Postman API tests - Step 1: Guest Tests
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Guest User" \  # 👈 ITT CSERÉLD KI
+            --folder "Guest User" \
             --reporters cli,junitfull \
             --reporter-junitfull-export ./reports/postman-junit-guest.xml \
             --timeout-request 5000 || true
@@ -85,7 +86,7 @@ jobs:
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Authenticated User" \ # 👈 ITT CSERÉLD KI
+            --folder "Authenticated User" \
             --reporters cli,junitfull \
             --reporter-junitfull-export ./reports/postman-junit-auth.xml \
             --timeout-request 5000 || true
@@ -100,10 +101,9 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      # ✅ JAVÍTÁS: Az összes XML fájl másolása
+      # Az összes XML fájl másolása
       - name: Copy JUnit XML into Allure Results folder
         run: |
-          # Csak azokat a fájlokat másolja, amelyek valóban létrejöttek
           cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
           cp ./reports/postman-junit-auth.xml ./reports/allure-results/ || true
           
