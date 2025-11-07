@@ -43,20 +43,16 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # ✅ JAVÍTÁS: Newman helyi telepítése
+      # Newman helyi telepítése
       - name: Install Newman and Allure reporter (Local)
-        # Helyi telepítés, bináris hívása a node_modules/.bin-ből.
         run: |
           npm install newman newman-reporter-allure
-      
-      # Kép másolás lépés ELTÁVOLÍTVA. Kérjük, módosítsd a Python kódot a fájl elérési útjának fixálásához!
       
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
       # 6️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with Allure reporter
-        # ✅ JAVÍTÁS: Közvetlen bináris hívás a node_modules-ből
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
@@ -67,21 +63,33 @@ jobs:
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
+        # ✅ JAVÍTÁS: Munkakönyvtár kényszerítése a Sprint-2 mappára
+        working-directory: ./Sprint-2
         run: |
-          pytest -p allure_pytest ./Sprint-2/test_Dishub.py --alluredir=./reports/allure-results || true # ✅ Konszolidált mappa
+          # Futtasd a tesztet a Sprint-2 könyvtárból
+          # A 'sajttorta.jpg' fájlt így találja meg a relatív útvonalon!
+          pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
       - name: Check Allure Results files
-        # Ellenőrizzük, hogy Postman és Pytest fájlok is létrejöttek-e
+        # A futtatási könyvtár visszavált a gyökérre, így az elérési út újra 'reports/...'
         run: ls -l ./reports/allure-results || echo "No Allure results generated"
         
-      - name: Allure Report action from marketplace
-        if: always()
+      # ✅ JAVÍTÁS: Két lépéses Allure generálás a Postman kompatibilitás miatt
+      - name: Install Allure CLI
+        # Ez az action telepíti az Allure CLI-t a generáláshoz
         uses: simple-elf/allure-report-action@master
         with:
           allure_results: ./reports/allure-results
           allure_history: ./reports/allure-history
           keep_reports: 20
+          skip_generate: true # Csak a telepítés
+          
+      - name: Generate Allure Report with CLI
+        # Kézzel generáljuk a reportot a CLI-vel
+        if: always()
+        run: |
+          allure generate --clean ./reports/allure-results -o allure-report
           
       - name: Deploy report to Github Pages
         if: always()
