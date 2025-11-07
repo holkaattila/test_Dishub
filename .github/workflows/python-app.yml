@@ -17,13 +17,21 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      # [Python, Docker lépések változatlanok]
+      # Python és pip cache beállítások
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
       - name: Clear pip cache
         run: pip cache purge
+
+      # ✅ JAVÍTÁS: Node.js beállítás az NPM hibák elkerülésére
+      - name: Set up Node.js 18
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      
+      # Docker beállítások
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
@@ -41,7 +49,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # ✅ JAVÍTÁS: Newman és JUnit reporter telepítése
+      # Newman és JUnit reporter telepítése
       - name: Install Newman and JUnit reporter
         run: |
           npm install newman newman-reporter-junitfull
@@ -64,19 +72,17 @@ jobs:
           PYTHONPATH: ./Sprint-2
         working-directory: ./Sprint-2
         run: |
-          # A Pytest Allure JSON fájlokat generál
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
       - name: Check Allure Results files
         run: ls -l ./reports || echo "No reports generated"
         
-      # ✅ JAVÍTÁS: Új Action használata a JUnit XML és Pytest JSON beolvasására
+      # Generálás és publikálás (JUnit konverzió)
       - name: Generate Allure Report from All Results
         if: always()
         uses: allure-framework/allure-report-action@v2
         with:
-          # Mind a Pytest JSON mappa, mind a Postman XML fájl forrásként beolvasása
           results_paths: ./reports/allure-results, ./reports/postman-junit-results.xml 
           report_dir: ./allure-report-final
           
@@ -86,4 +92,4 @@ jobs:
         env:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
-          PUBLISH_DIR: ./allure-report-final # A konvertált mappa publikálása
+          PUBLISH_DIR: ./allure-report-final
