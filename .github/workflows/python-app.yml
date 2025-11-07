@@ -40,15 +40,12 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ✅ KRITIKUS JAVÍTÁS: Polling a localhost:8080 címen (a host nézetéből)
+      # Polling a localhost:8080 címen
       - name: Wait for backend API to be ready (localhost check)
         timeout-minutes: 5
         run: |
-          # A curl a host gépen fut, ezért a külső portot kell használni!
           echo "Waiting for http://localhost:8080/api/categories..."
           for i in $(seq 1 60); do
-            # Ellenőrizzük a 200-as (siker) vagy 401-es (hitelesítés nélkül) státuszkódot.
-            # Bármelyik jelzi, hogy a backend már fut és válaszol.
             STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/categories)
             if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
               echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
@@ -74,16 +71,25 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ Futtasd a Postman (API) teszteket
-      # A Newman a Docker hálózaton belül fut, ezért a baseURL: http://backend:8080/api kell!
-      - name: Run Postman API tests with JUnit reporter
+      # 1️⃣ KRITIKUS JAVÍTÁS: Mappánkénti futtatás (Csere a saját mappaneveidre!)
+      - name: Run Postman API tests - Step 1: Guest Tests
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
+            --folder "Guest User" \  # 👈 ITT CSERÉLD KI
             --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-results.xml \
+            --reporter-junitfull-export ./reports/postman-junit-guest.xml \
             --timeout-request 5000 || true
-      
+            
+      - name: Run Postman API tests - Step 2: Authenticated Tests
+        run: |
+          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
+            --folder "Authenticated User" \ # 👈 ITT CSERÉLD KI
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-auth.xml \
+            --timeout-request 5000 || true
+            
       # 2️⃣ Selenium tesztek futtatása
       - name: Run Selenium tests with pytest and generate Allure results
         env:
@@ -94,16 +100,14 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      - name: Check Allure Results files
-        run: ls -l ./reports || echo "No reports generated"
-        
-      # JUnit XML másolása a JSON mappába (Allure konverzió előkészítése)
+      # ✅ JAVÍTÁS: Az összes XML fájl másolása
       - name: Copy JUnit XML into Allure Results folder
         run: |
-          cp ./reports/postman-junit-results.xml ./reports/allure-results/ || true
-
-      # 3️⃣ Generálás és Publikálás (simple-elf action)
-      - name: Allure Report action from marketplace (Generálás + Publikálás előkészítése)
+          # Csak azokat a fájlokat másolja, amelyek valóban létrejöttek
+          cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-auth.xml ./reports/allure-results/ || true
+          
+      - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
         with:
