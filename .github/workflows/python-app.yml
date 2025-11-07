@@ -7,7 +7,7 @@ on:
     branches: [ "master" ]
 
 permissions:
-  contents: write
+  contents: write # ✅ EZ KULCSFONTOSSÁGÚ A DEPLOY-hoz!
 
 jobs:
   build:
@@ -25,13 +25,13 @@ jobs:
       - name: Clear pip cache
         run: pip cache purge
 
-      # ✅ JAVÍTÁS: Node.js beállítás az NPM hibák elkerülésére
+      # Node.js beállítás az NPM hibák elkerülésére
       - name: Set up Node.js 18
         uses: actions/setup-node@v4
         with:
           node-version: 18
       
-      # Docker beállítások
+      # Docker beállítások (VÁLTOZATLAN)
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
@@ -49,7 +49,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # Newman és JUnit reporter telepítése
+      # 1️⃣ Newman és JUnit reporter telepítése
       - name: Install Newman and JUnit reporter
         run: |
           npm install newman newman-reporter-junitfull
@@ -57,16 +57,15 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 6️⃣ Futtasd a Postman (API) teszteket
+      # 2️⃣ Futtasd a Postman (API) teszteket - Mentés XML-be
       - name: Run Postman API tests with JUnit reporter
         run: |
-          # Eredmény mentése JUnit XML-be
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,junitfull \
             --reporter-junitfull-export ./reports/postman-junit-results.xml || true
       
-      # 7️⃣ Selenium tesztek futtatása
+      # 3️⃣ Selenium tesztek futtatása - Mentés Allure JSON-be
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
@@ -76,20 +75,30 @@ jobs:
 
       # EREDMÉNYEK KEZELÉSE
       - name: Check Allure Results files
+        # Ellenőrizzük az XML és a JSON mappát is
         run: ls -l ./reports || echo "No reports generated"
         
-      # Generálás és publikálás (JUnit konverzió)
-      - name: Generate Allure Report from All Results
+      # ✅ ÚJ LÉPÉS: JUnit XML másolása a JSON mappába (Biztosító Háló!)
+      # Az Allure CLI gyakran csak akkor látja az XML-t, ha a JSON-nal egy mappában van.
+      - name: Copy JUnit XML into Allure Results folder
+        run: |
+          cp ./reports/postman-junit-results.xml ./reports/allure-results/ || true
+
+      # 4️⃣ Generálás és Publikálás (simple-elf)
+      - name: Allure Report action from marketplace (Generálás + Publikálás előkészítése)
         if: always()
-        uses: allure-framework/allure-report-action@v2
+        uses: simple-elf/allure-report-action@master
         with:
-          results_paths: ./reports/allure-results, ./reports/postman-junit-results.xml 
-          report_dir: ./allure-report-final
+          # Most mind az XML, mind a JSON a mappában van
+          allure_results: ./reports/allure-results
+          allure_history: ./reports/allure-history
+          keep_reports: 20
           
+      # 5️⃣ Deploy a gh-pages-re
       - name: Deploy Allure Report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
         env:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
-          PUBLISH_DIR: ./allure-report-final
+          PUBLISH_DIR: allure-report
