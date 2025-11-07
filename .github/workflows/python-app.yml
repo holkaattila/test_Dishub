@@ -40,15 +40,14 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ✅ ROBUSZTUS POLLING: A legagresszívabb külső stabilizációs módszer
-      - name: Wait for backend API to be ready (Robust Polling)
+      # ⚠️ KRITIKUS STABILIZÁCIÓ: MAXIMALIZÁLT ROBUSZTUS POLLING
+      # A legaggresszívebb beállítás az Exit Code 56 hiba kezelésére.
+      - name: Wait for backend API to be ready (Maximized Polling)
         timeout-minutes: 5
         run: |
           echo "Waiting for http://localhost:8080/api/categories..."
-          for i in $(seq 1 60); do # Maximum 60 próba (5 perc)
-            # CURL paraméterek: 
-            # --retry 5: Ha a kapcsolat megszakad (56-os hiba), próbálkozzon 5x újra.
-            # --connect-timeout 5: A kapcsolódásra max 5 másodperc.
+          for i in $(seq 1 20); do # Kevesebb iteráció, de 15 másodperces várakozás
+            # CURL paraméterek a stabilitásért: 5x azonnali retry + 5 mp timeout
             STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
               --retry 5 --retry-delay 0 --connect-timeout 5 \
               http://localhost:8080/api/categories)
@@ -58,8 +57,8 @@ jobs:
               exit 0
             fi
             
-            echo "Backend not ready (Status $STATUS_CODE). Waiting 5 seconds..."
-            sleep 5
+            echo "Backend not ready (Status $STATUS_CODE). Waiting 15 seconds..."
+            sleep 15 
           done
           echo "Backend failed to become ready within 5 minutes."
           exit 1
@@ -71,7 +70,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # Csak a Newman telepítése, reporter nélkül
+      # Csak a Newman telepítése
       - name: Install Newman
         run: |
           npm install newman
@@ -80,6 +79,7 @@ jobs:
         run: mkdir -p ./reports/allure-results
 
       # 1️⃣ Postman Mappánkénti Futtatás (KONZOL JELENTÉSSEL)
+      # Nincs Allure, csak 'cli' reporter, így nem rontja el az Allure generálást.
       - name: Run Postman API tests - 1. Guest User
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
@@ -112,7 +112,7 @@ jobs:
             --reporters cli \
             --timeout-request 5000 || true
             
-      # 2️⃣ Selenium tesztek futtatása (Allure marad!)
+      # 2️⃣ Selenium tesztek futtatása (Csak ez generál Allure JSON-t)
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
@@ -122,7 +122,6 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      # CSAK A Selenium (pytest) ALLURE EREDMÉNYEK KERÜLNEK FELHASZNÁLÁSRA
       - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
