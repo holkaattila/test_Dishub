@@ -54,21 +54,33 @@ jobs:
         run: |
           npm install -g newman newman-reporter-allure
 
+      # 🔧 Készítsd elő a riport mappát
+      - name: Prepare report folder
+        run: mkdir -p ./reports/allure-results/api
+
       # 6️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with Allure reporter
         run: |
           newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,allure \
-            --reporter-allure-export ./reports/allure-results || true
+            --reporter-allure-export ./reports/allure-results/api || true
+
+      # 🔍 Debug: nézd meg, létrejöttek-e a report fájlok
+      - name: Check Allure API results
+        run: ls -R ./reports/allure-results/api || echo "No API results generated"
 
       # 7️⃣ Selenium tesztek futtatása
       - name: Run Selenium tests with pytest and generate Allure results
         working-directory: ./Sprint-2
         run: |
-          pytest -p allure_pytest . --alluredir=../reports/allure-results || true
+          pytest -p allure_pytest . --alluredir=../reports/allure-results/ui || true
 
-      # 8️⃣ Allure riport generálása (mindig fusson)
+      # 🔍 Debug: nézd meg, mi van az összesített reportban
+      - name: Check Allure UI results
+        run: ls -R ./reports/allure-results || echo "No Selenium results generated"
+
+      # 8️⃣ Allure riport generálása
       - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
