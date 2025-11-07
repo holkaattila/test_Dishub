@@ -50,7 +50,6 @@ jobs:
           pip install -r requirements.txt
 
       # 5️⃣ Telepítsd a Newman-t és az Allure riportert (HELYI telepítés)
-      # ✅ JAVÍTÁS 1: Globális telepítés helyett lokális.
       - name: Install Newman and Allure reporter (Local)
         run: |
           npm install newman newman-reporter-allure
@@ -59,22 +58,25 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results/api
 
-# ... (korábbi lépések változatlanul)
-
       # 6️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with Allure reporter
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,allure \
-            --reporter-allure-export ./reports/allure-results/api  # || true ELTÁVOLÍTVA
+            --reporter-allure-export ./reports/allure-results/api
+
+      # 🔍 Debug: nézd meg, létrejöttek-e a report fájlok
+      - name: Check Allure API results
+        run: ls -R ./reports/allure-results/api || echo "No API results generated"
 
       # 7️⃣ Selenium tesztek futtatása
       - name: Run Selenium tests with pytest and generate Allure results
+        env:
+          # ✅ JAVÍTÁS: PYTHONPATH beállítása a LandingPage importálási hiba miatt
+          PYTHONPATH: ./Sprint-2
         run: |
-          pytest -p allure_pytest ./Sprint-2/test_Dishub.py --alluredir=./reports/allure-results/ui # || true ELTÁVOLÍTVA
-
-# ... (további lépések változatlanul)
+          pytest -p allure_pytest ./Sprint-2/test_Dishub.py --alluredir=./reports/allure-results/ui
 
       # 🔍 Debug: nézd meg, mi van az összesített reportban
       - name: Check Allure UI results
@@ -90,7 +92,6 @@ jobs:
           keep_reports: 20
 
       # 9️⃣ Allure riport publikálása GitHub Pages-re
-      # ✅ JAVÍTÁS 4: A PUBLISH_DIR az 'allure-report'-ra mutat.
       - name: Deploy report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
