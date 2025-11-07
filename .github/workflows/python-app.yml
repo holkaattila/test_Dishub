@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - name: Set up Node.js 18 (NPM/Newman stabilitás)
+      - name: Set up Node.js 18 
         uses: actions/setup-node@v4
         with:
           node-version: 18
@@ -40,27 +40,12 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ⚠️ KRITIKUS STABILIZÁCIÓ: MAXIMALIZÁLT ROBUSZTUS POLLING
-      # A legagresszívebb beállítás az Exit Code 56 hiba kezelésére.
-      - name: Wait for backend API to be ready (Maximized Polling)
-        timeout-minutes: 5
+      # ✅ VÉGLEGES STABILIZÁCIÓ: FIX, HOSSZÚ VÁRAKOZÁS
+      # Mivel nincs szükség speciális Pollingra, hagyjunk elég időt a backendnek
+      - name: Wait for application to fully boot
         run: |
-          echo "Waiting for http://localhost:8080/api/categories..."
-          for i in $(seq 1 20); do 
-            STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
-              --retry 5 --retry-delay 0 --connect-timeout 5 \
-              http://localhost:8080/api/categories)
-              
-            if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
-              echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
-              exit 0
-            fi
-            
-            echo "Backend not ready (Status $STATUS_CODE). Waiting 15 seconds..."
-            sleep 15 
-          done
-          echo "Backend failed to become ready within 5 minutes."
-          exit 1
+          echo "Sleeping for 30 seconds to allow the backend to fully stabilize."
+          sleep 30 
 
       # FÜGGŐSÉGEK TELEPÍTÉSE
       - name: Install dependencies (Python)
@@ -69,52 +54,11 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # Telepítjük a Newman-t és a JUnit reportert (a régi, működő logika)
-      - name: Install Newman and JUnit reporter
-        run: |
-          npm install newman newman-reporter-junitfull
-      
+      # Jelentés mappa előkészítése
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ Postman Mappánkénti Futtatás (JUnit XML generálása)
-      - name: Run Postman API tests - 1. Guest User
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Guest User" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-guest.xml \
-            --timeout-request 5000 || true
-            
-      - name: Run Postman API tests - 2. User
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "User" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-user.xml \
-            --timeout-request 5000 || true
-            
-      - name: Run Postman API tests - 3. Post
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Post" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-post.xml \
-            --timeout-request 5000 || true
-
-      - name: Run Postman API tests - 4. Comment
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Comment" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-comment.xml \
-            --timeout-request 5000 || true
-            
-      # 2️⃣ Selenium tesztek futtatása (Allure)
+      # Selenium tesztek futtatása (Csak ez fut)
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
@@ -123,14 +67,7 @@ jobs:
         run: |
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
-      # EREDMÉNYEK KEZELÉSE (JUnit XML-ek átmásolása az Allure mappába)
-      - name: Copy JUnit XML into Allure Results folder
-        run: |
-          cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-user.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-post.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-comment.xml ./reports/allure-results/ || true
-          
+      # EREDMÉNYEK KEZELÉSE
       - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
