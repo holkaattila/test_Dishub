@@ -7,7 +7,7 @@ on:
     branches: [ "master" ]
 
 permissions:
-  contents: write # ✅ EZ KULCSFONTOSSÁGÚ A DEPLOY-hoz!
+  contents: write
 
 jobs:
   build:
@@ -17,31 +17,48 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
-      # Python és pip cache beállítások
+      # Környezeti beállítások
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - name: Clear pip cache
-        run: pip cache purge
-
-      # Node.js beállítás az NPM hibák elkerülésére
-      - name: Set up Node.js 18
+      - name: Set up Node.js 18 (NPM hibák elkerülésére)
         uses: actions/setup-node@v4
         with:
           node-version: 18
-      
-      # Docker beállítások (VÁLTOZATLAN)
+      - name: Clear pip cache
+        run: pip cache purge
+
+      # Docker indítása
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
           compose-file: "./Sprint-2/compose.yaml"
-      - name: Wait for database to be ready
-        run: sleep 45
+          
+      # Adatbázis importálása
       - name: Import database dump
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
-      
+          
+      # ✅ KRITIKUS JAVÍTÁS: Folyamatos ellenőrzés (Polling)
+      # Kivárja, amíg a backend valóban elérhetővé válik
+      - name: Wait for backend API to be ready
+        timeout-minutes: 5
+        run: |
+          echo "Waiting for http://backend:8080/api/categories..."
+          for i in $(seq 1 60); do
+            # Ellenőrizzük a 200-as vagy 401-es státuszkódot a bejelentkezés nélküli API-n
+            STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://backend:8080/api/categories)
+            if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
+              echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
+              exit 0
+            fi
+            echo "Backend not ready (Status $STATUS_CODE). Waiting 5 seconds..."
+            sleep 5
+          done
+          echo "Backend failed to become ready within 5 minutes."
+          exit 1
+
       # FÜGGŐSÉGEK TELEPÍTÉSE
       - name: Install dependencies (Python)
         working-directory: ./Sprint-2
@@ -49,7 +66,6 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # 1️⃣ Newman és JUnit reporter telepítése
       - name: Install Newman and JUnit reporter
         run: |
           npm install newman newman-reporter-junitfull
@@ -57,44 +73,42 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 2️⃣ Futtasd a Postman (API) teszteket - Mentés XML-be
+      # 1️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with JUnit reporter
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-results.xml || true
+            --reporter-junitfull-export ./reports/postman-junit-results.xml \
+            --timeout-request 5000 || true # Hosszabb időtúllépés a CI környezethez
       
-      # 3️⃣ Selenium tesztek futtatása - Mentés Allure JSON-be
+      # 2️⃣ Selenium tesztek futtatása
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
+          GITHUB_ACTIONS: true
         working-directory: ./Sprint-2
         run: |
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
       - name: Check Allure Results files
-        # Ellenőrizzük az XML és a JSON mappát is
         run: ls -l ./reports || echo "No reports generated"
         
-      # ✅ ÚJ LÉPÉS: JUnit XML másolása a JSON mappába (Biztosító Háló!)
-      # Az Allure CLI gyakran csak akkor látja az XML-t, ha a JSON-nal egy mappában van.
+      # JUnit XML másolása a JSON mappába (Allure konverzió előkészítése)
       - name: Copy JUnit XML into Allure Results folder
         run: |
           cp ./reports/postman-junit-results.xml ./reports/allure-results/ || true
 
-      # 4️⃣ Generálás és Publikálás (simple-elf)
+      # 3️⃣ Generálás és Publikálás (simple-elf action)
       - name: Allure Report action from marketplace (Generálás + Publikálás előkészítése)
         if: always()
         uses: simple-elf/allure-report-action@master
         with:
-          # Most mind az XML, mind a JSON a mappában van
           allure_results: ./reports/allure-results
           allure_history: ./reports/allure-history
           keep_reports: 20
           
-      # 5️⃣ Deploy a gh-pages-re
       - name: Deploy Allure Report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
