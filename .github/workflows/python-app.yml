@@ -61,6 +61,7 @@ jobs:
       # 6️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with Allure reporter
         run: |
+          mkdir -p ./reports/allure-results/api
           newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,allure \
