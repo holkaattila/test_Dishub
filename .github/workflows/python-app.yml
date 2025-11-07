@@ -42,7 +42,7 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
 
-      # 4️⃣ Függőségek telepítése
+      # 4️⃣ Függőségek telepítése (Python)
       - name: Install dependencies (Python)
         working-directory: ./Sprint-2
         run: |
@@ -50,7 +50,7 @@ jobs:
           pip install -r requirements.txt
 
       # 5️⃣ Telepítsd a Newman-t és az Allure riportert (HELYI telepítés)
-      # 💡 JAVÍTÁS: A -g (globális) eltávolítása a jogosultsági hiba elkerülése érdekében
+      # ✅ JAVÍTÁS 1: Globális telepítés helyett lokális.
       - name: Install Newman and Allure reporter (Local)
         run: |
           npm install newman newman-reporter-allure
@@ -60,7 +60,7 @@ jobs:
         run: mkdir -p ./reports/allure-results/api
 
       # 6️⃣ Futtasd a Postman (API) teszteket
-      # 💡 JAVÍTÁS: A helyi node_modules/.bin/newman parancsot használja
+      # ✅ JAVÍTÁS 2: Lokális Newman bináris futtatása a jogosultsághoz.
       - name: Run Postman API tests with Allure reporter
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
@@ -73,10 +73,10 @@ jobs:
         run: ls -R ./reports/allure-results/api || echo "No API results generated"
 
       # 7️⃣ Selenium tesztek futtatása
+      # 💥 JAVÍTÁS 3: Pytest a fő mappából indul, és a 'Sprint-2' mappában keresi a teszteket.
       - name: Run Selenium tests with pytest and generate Allure results
-        working-directory: ./Sprint-2
         run: |
-          pytest -p allure_pytest . --alluredir=../reports/allure-results/ui || true
+          pytest -p allure_pytest ./Sprint-2 --alluredir=./reports/allure-results/ui || true
 
       # 🔍 Debug: nézd meg, mi van az összesített reportban
       - name: Check Allure UI results
@@ -92,7 +92,7 @@ jobs:
           keep_reports: 20
 
       # 9️⃣ Allure riport publikálása GitHub Pages-re
-      # 💡 JAVÍTÁS: A PUBLISH_DIR az 'allure-report'-ra mutat, ami a generált HTML riport
+      # ✅ JAVÍTÁS 4: A PUBLISH_DIR az 'allure-report'-ra mutat.
       - name: Deploy report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
