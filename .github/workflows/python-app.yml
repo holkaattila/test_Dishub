@@ -41,7 +41,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # ✅ JAVÍTÁS: JUnit Reporter telepítése
+      # ✅ JAVÍTÁS: Newman és JUnit reporter telepítése
       - name: Install Newman and JUnit reporter
         run: |
           npm install newman newman-reporter-junitfull
@@ -52,51 +52,38 @@ jobs:
       # 6️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with JUnit reporter
         run: |
-          # Eredmény mentése XML-be
+          # Eredmény mentése JUnit XML-be
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,junitfull \
             --reporter-junitfull-export ./reports/postman-junit-results.xml || true
       
-      # ✅ ÚJ LÉPÉS: Allure CLI telepítése
-      - name: Install Allure CLI (for JUnit conversion)
-        uses: simple-elf/allure-report-action@master
-        with:
-          skip_generate: true # Csak a CLI telepítése
-          
-      # ✅ ÚJ LÉPÉS: JUnit XML konvertálása Allure JSON formátumba
-      - name: Convert JUnit to Allure Results
-        run: |
-          # A --single-file paraméter segít az egyetlen XML fájl beolvasásánál
-          allure generate --clean --single-file ./reports/postman-junit-results.xml -o ./reports/allure-results/postman_conversion || true
-          # Másold az eredményeket a fő mappába, vagy hivatkozz a konvertált mappára
-          cp -r ./reports/allure-results/postman_conversion/* ./reports/allure-results/ || true
-      
-      # 7️⃣ Selenium tesztek futtatása (a korábbi stabil fix-szel)
+      # 7️⃣ Selenium tesztek futtatása
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
         working-directory: ./Sprint-2
         run: |
+          # A Pytest Allure JSON fájlokat generál
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
       - name: Check Allure Results files
-        run: ls -l ./reports/allure-results || echo "No Allure results generated"
+        run: ls -l ./reports || echo "No reports generated"
         
-      # Generálás és publikálás
-      - name: Allure Report action from marketplace
+      # ✅ JAVÍTÁS: Új Action használata a JUnit XML és Pytest JSON beolvasására
+      - name: Generate Allure Report from All Results
         if: always()
-        uses: simple-elf/allure-report-action@master
+        uses: allure-framework/allure-report-action@v2
         with:
-          allure_results: ./reports/allure-results
-          allure_history: ./reports/allure-history
-          keep_reports: 20
+          # Mind a Pytest JSON mappa, mind a Postman XML fájl forrásként beolvasása
+          results_paths: ./reports/allure-results, ./reports/postman-junit-results.xml 
+          report_dir: ./allure-report-final
           
-      - name: Deploy report to Github Pages
+      - name: Deploy Allure Report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
         env:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
-          PUBLISH_DIR: allure-report
+          PUBLISH_DIR: ./allure-report-final # A konvertált mappa publikálása
