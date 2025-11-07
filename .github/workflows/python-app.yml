@@ -40,19 +40,24 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ✅ VÉGLEGES JAVÍTÁS: Polling a localhost:8080 címen, 15 másodperc várakozással
-      - name: Wait for backend API to be ready (localhost check)
+      # Robusztus Polling a backend stabilitásához
+      - name: Wait for backend API to be ready (Robust Polling)
         timeout-minutes: 5
         run: |
           echo "Waiting for http://localhost:8080/api/categories..."
-          for i in $(seq 1 20); do # Kevesebb iteráció, de hosszabb várakozás
-            STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/categories)
+          for i in $(seq 1 60); do
+            # CURL paraméterek: próbálkozzon 5x újra, kapcsolódás max 5 mp.
+            STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
+              --retry 5 --retry-delay 0 --connect-timeout 5 \
+              http://localhost:8080/api/categories)
+              
             if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
               echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
               exit 0
             fi
-            echo "Backend not ready (Status $STATUS_CODE). Waiting 15 seconds..."
-            sleep 15 # <-- Várjunk 15 másodpercet a 10 helyett
+            
+            echo "Backend not ready (Status $STATUS_CODE). Waiting 5 seconds..."
+            sleep 5
           done
           echo "Backend failed to become ready within 5 minutes."
           exit 1
@@ -64,51 +69,57 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      - name: Install Newman and JUnit reporter
+      # ✅ ÚJ REPORTER TELEPÍTÉSE (Allure direktbe)
+      - name: Install Newman and Allure reporter
         run: |
-          npm install newman newman-reporter-junitfull
+          npm install newman newman-reporter-allure
       
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ Mappánkénti futtatás (a Postman mappák neveire szabva)
-      - name: Run Postman API tests - 1. Guest User (Non-Auth)
+      # 1️⃣ KRITIKUS: Postman Mappánkénti Futtatás (Allure Reporter használatával)
+      - name: Run Postman API tests - 1. Guest User
+        env:
+          # Az Allure reporternek meg kell mondani, hová tegye a JSON-t.
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Guest User" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-guest.xml \
+            --reporters cli,allure \
             --timeout-request 5000 || true
             
-      - name: Run Postman API tests - 2. User (Auth)
+      - name: Run Postman API tests - 2. User
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "User" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-user.xml \
+            --reporters cli,allure \
             --timeout-request 5000 || true
             
-      - name: Run Postman API tests - 3. Post (Auth)
+      - name: Run Postman API tests - 3. Post
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Post" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-post.xml \
+            --reporters cli,allure \
             --timeout-request 5000 || true
 
-      - name: Run Postman API tests - 4. Comment (Auth)
+      - name: Run Postman API tests - 4. Comment
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Comment" \
-            --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-comment.xml \
+            --reporters cli,allure \
             --timeout-request 5000 || true
             
-      # 2️⃣ Selenium tesztek futtatása
+      # 2️⃣ Selenium tesztek futtatása (Ez továbbra is direkt Allure JSON-t generál)
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
@@ -118,12 +129,10 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      - name: Copy JUnit XML into Allure Results folder
-        run: |
-          cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-user.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-post.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-comment.xml ./reports/allure-results/ || true
+      - name: Check Allure Results files
+        run: ls -l ./reports/allure-results || echo "No Allure results generated"
+        
+      # ✅ Nincs szükség XML másolásra! Az Allure JSON fájlok már a helyükön vannak.
           
       - name: Allure Report action from marketplace
         if: always()
