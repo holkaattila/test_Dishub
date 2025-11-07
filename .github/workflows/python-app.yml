@@ -71,9 +71,8 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ KRITIKUS JAVÍTÁS: Mappánkénti futtatás a sorrend és token mentés garantálására
-      # --- CSERÉLD KI A MAPPANEVEKET A SAJÁTODRA! ---
-      - name: Run Postman API tests - Step 1: Guest Tests
+      # 1️⃣ KRITIKUS JAVÍTÁS: Mappánkénti futtatás (sorrend, token mentés, stabil jelentés)
+      - name: Run Postman API tests - 1. Guest User (Non-Auth)
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
@@ -82,13 +81,31 @@ jobs:
             --reporter-junitfull-export ./reports/postman-junit-guest.xml \
             --timeout-request 5000 || true
             
-      - name: Run Postman API tests - Step 2: Authenticated Tests
+      - name: Run Postman API tests - 2. User (Auth)
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Authenticated User" \
+            --folder "User" \
             --reporters cli,junitfull \
-            --reporter-junitfull-export ./reports/postman-junit-auth.xml \
+            --reporter-junitfull-export ./reports/postman-junit-user.xml \
+            --timeout-request 5000 || true
+            
+      - name: Run Postman API tests - 3. Post (Auth)
+        run: |
+          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
+            --folder "Post" \
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-post.xml \
+            --timeout-request 5000 || true
+
+      - name: Run Postman API tests - 4. Comment (Auth)
+        run: |
+          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
+            --folder "Comment" \
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-comment.xml \
             --timeout-request 5000 || true
             
       # 2️⃣ Selenium tesztek futtatása
@@ -101,11 +118,13 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      # Az összes XML fájl másolása
+      # ✅ JAVÍTÁS: Az összes XML fájl másolása
       - name: Copy JUnit XML into Allure Results folder
         run: |
           cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
-          cp ./reports/postman-junit-auth.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-user.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-post.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-comment.xml ./reports/allure-results/ || true
           
       - name: Allure Report action from marketplace
         if: always()
