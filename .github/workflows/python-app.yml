@@ -17,6 +17,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
       
+      # Python és pip cache beállítások
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
@@ -24,6 +25,7 @@ jobs:
       - name: Clear pip cache
         run: pip cache purge
       
+      # Docker beállítások
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
@@ -34,29 +36,29 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
       
+      # FÜGGŐSÉGEK TELEPÍTÉSE
       - name: Install dependencies (Python)
         working-directory: ./Sprint-2
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # ✅ JAVÍTÁS: Globális NPM telepítés
-      - name: Install Newman and Allure reporter (Global)
+      # ✅ JAVÍTÁS: Newman helyi telepítése
+      - name: Install Newman and Allure reporter (Local)
+        # Helyi telepítés, bináris hívása a node_modules/.bin-ből.
         run: |
-          npm install -g newman newman-reporter-allure
+          npm install newman newman-reporter-allure
       
-      # ✅ JAVÍTÁS: Kép bemásolása a gyökérbe
-      - name: Copy image for Selenium test
-        run: cp ./Sprint-2/sajttorta.jpg sajttorta.jpg
+      # Kép másolás lépés ELTÁVOLÍTVA. Kérjük, módosítsd a Python kódot a fájl elérési útjának fixálásához!
       
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
       # 6️⃣ Futtasd a Postman (API) teszteket
       - name: Run Postman API tests with Allure reporter
-        # Közvetlen 'newman' parancs
+        # ✅ JAVÍTÁS: Közvetlen bináris hívás a node_modules-ből
         run: |
-          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,allure \
             --reporter-allure-export ./reports/allure-results || true
@@ -66,10 +68,12 @@ jobs:
         env:
           PYTHONPATH: ./Sprint-2
         run: |
-          pytest -p allure_pytest ./Sprint-2/test_Dishub.py --alluredir=./reports/allure-results || true
+          pytest -p allure_pytest ./Sprint-2/test_Dishub.py --alluredir=./reports/allure-results || true # ✅ Konszolidált mappa
 
-      - name: Check Allure UI results
-        run: ls -R ./reports/allure-results || echo "No Allure results generated"
+      # EREDMÉNYEK KEZELÉSE
+      - name: Check Allure Results files
+        # Ellenőrizzük, hogy Postman és Pytest fájlok is létrejöttek-e
+        run: ls -l ./reports/allure-results || echo "No Allure results generated"
         
       - name: Allure Report action from marketplace
         if: always()
