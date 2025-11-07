@@ -40,19 +40,19 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ✅ VÉGLEGES JAVÍTÁS: Polling a localhost:8080 címen, 10 másodperc várakozással
+      # ✅ VÉGLEGES JAVÍTÁS: Polling a localhost:8080 címen, 15 másodperc várakozással
       - name: Wait for backend API to be ready (localhost check)
         timeout-minutes: 5
         run: |
           echo "Waiting for http://localhost:8080/api/categories..."
-          for i in $(seq 1 30); do # Kevesebb iteráció, de hosszabb várakozás
+          for i in $(seq 1 20); do # Kevesebb iteráció, de hosszabb várakozás
             STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/categories)
             if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
               echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
               exit 0
             fi
-            echo "Backend not ready (Status $STATUS_CODE). Waiting 10 seconds..."
-            sleep 10 # <-- Várjunk 10 másodpercet
+            echo "Backend not ready (Status $STATUS_CODE). Waiting 15 seconds..."
+            sleep 15 # <-- Várjunk 15 másodpercet a 10 helyett
           done
           echo "Backend failed to become ready within 5 minutes."
           exit 1
