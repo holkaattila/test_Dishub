@@ -22,7 +22,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - name: Set up Node.js 18 (NPM hibák elkerülésére)
+      - name: Set up Node.js 18 (NPM/Newman stabilitás)
         uses: actions/setup-node@v4
         with:
           node-version: 18
@@ -40,15 +40,16 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ✅ KRITIKUS JAVÍTÁS: Folyamatos ellenőrzés (Polling)
-      # Kivárja, amíg a backend valóban elérhetővé válik
-      - name: Wait for backend API to be ready
+      # ✅ KRITIKUS JAVÍTÁS: Polling a localhost:8080 címen (a host nézetéből)
+      - name: Wait for backend API to be ready (localhost check)
         timeout-minutes: 5
         run: |
-          echo "Waiting for http://backend:8080/api/categories..."
+          # A curl a host gépen fut, ezért a külső portot kell használni!
+          echo "Waiting for http://localhost:8080/api/categories..."
           for i in $(seq 1 60); do
-            # Ellenőrizzük a 200-as vagy 401-es státuszkódot a bejelentkezés nélküli API-n
-            STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://backend:8080/api/categories)
+            # Ellenőrizzük a 200-as (siker) vagy 401-es (hitelesítés nélkül) státuszkódot.
+            # Bármelyik jelzi, hogy a backend már fut és válaszol.
+            STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/categories)
             if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
               echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
               exit 0
@@ -74,13 +75,14 @@ jobs:
         run: mkdir -p ./reports/allure-results
 
       # 1️⃣ Futtasd a Postman (API) teszteket
+      # A Newman a Docker hálózaton belül fut, ezért a baseURL: http://backend:8080/api kell!
       - name: Run Postman API tests with JUnit reporter
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,junitfull \
             --reporter-junitfull-export ./reports/postman-junit-results.xml \
-            --timeout-request 5000 || true # Hosszabb időtúllépés a CI környezethez
+            --timeout-request 5000 || true
       
       # 2️⃣ Selenium tesztek futtatása
       - name: Run Selenium tests with pytest and generate Allure results
