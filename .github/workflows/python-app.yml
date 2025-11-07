@@ -59,24 +59,22 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results/api
 
+# ... (korábbi lépések változatlanul)
+
       # 6️⃣ Futtasd a Postman (API) teszteket
-      # ✅ JAVÍTÁS 2: Lokális Newman bináris futtatása a jogosultsághoz.
       - name: Run Postman API tests with Allure reporter
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,allure \
-            --reporter-allure-export ./reports/allure-results/api || true
-
-      # 🔍 Debug: nézd meg, létrejöttek-e a report fájlok
-      - name: Check Allure API results
-        run: ls -R ./reports/allure-results/api || echo "No API results generated"
+            --reporter-allure-export ./reports/allure-results/api  # || true ELTÁVOLÍTVA
 
       # 7️⃣ Selenium tesztek futtatása
-      # 💥 JAVÍTÁS 3: Pytest a fő mappából indul, és a 'Sprint-2' mappában keresi a teszteket.
       - name: Run Selenium tests with pytest and generate Allure results
         run: |
-          pytest -p allure_pytest ./Sprint-2 --alluredir=./reports/allure-results/ui || true
+          pytest -p allure_pytest ./Sprint-2/test_Dishub.py --alluredir=./reports/allure-results/ui # || true ELTÁVOLÍTVA
+
+# ... (további lépések változatlanul)
 
       # 🔍 Debug: nézd meg, mi van az összesített reportban
       - name: Check Allure UI results
