@@ -37,7 +37,7 @@ jobs:
         with:
           compose-file: "./Sprint-2/compose.yaml"
       - name: Wait for database to be ready
-        run: sleep 25
+        run: sleep 45
       - name: Import database dump
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
