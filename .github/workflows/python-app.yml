@@ -40,19 +40,19 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # Polling a localhost:8080 címen a host nézetéből
+      # ✅ VÉGLEGES JAVÍTÁS: Polling a localhost:8080 címen, 10 másodperc várakozással
       - name: Wait for backend API to be ready (localhost check)
         timeout-minutes: 5
         run: |
           echo "Waiting for http://localhost:8080/api/categories..."
-          for i in $(seq 1 60); do
+          for i in $(seq 1 30); do # Kevesebb iteráció, de hosszabb várakozás
             STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:8080/api/categories)
             if [ "$STATUS_CODE" -eq 200 ] || [ "$STATUS_CODE" -eq 401 ] ; then
               echo "Backend is ready (Status $STATUS_CODE) on iteration $i"
               exit 0
             fi
-            echo "Backend not ready (Status $STATUS_CODE). Waiting 5 seconds..."
-            sleep 5
+            echo "Backend not ready (Status $STATUS_CODE). Waiting 10 seconds..."
+            sleep 10 # <-- Várjunk 10 másodpercet
           done
           echo "Backend failed to become ready within 5 minutes."
           exit 1
@@ -71,7 +71,7 @@ jobs:
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ KRITIKUS JAVÍTÁS: Mappánkénti futtatás (sorrend, token mentés, stabil jelentés)
+      # 1️⃣ Mappánkénti futtatás (a Postman mappák neveire szabva)
       - name: Run Postman API tests - 1. Guest User (Non-Auth)
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
@@ -118,7 +118,6 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      # ✅ JAVÍTÁS: Az összes XML fájl másolása
       - name: Copy JUnit XML into Allure Results folder
         run: |
           cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
