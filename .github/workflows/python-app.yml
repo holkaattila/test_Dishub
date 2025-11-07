@@ -40,16 +40,15 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
-      # ✅ VÉGLEGES MEGOLDÁS: Robusztus Polling, azonnali újrapróbálással és időtúllépéssel
+      # ✅ ROBUSZTUS POLLING: A legagresszívabb külső stabilizációs módszer
       - name: Wait for backend API to be ready (Robust Polling)
         timeout-minutes: 5
         run: |
           echo "Waiting for http://localhost:8080/api/categories..."
           for i in $(seq 1 60); do # Maximum 60 próba (5 perc)
             # CURL paraméterek: 
-            # --retry 5: Ha az alkalmazás kapcsolatot bont (56-os hiba), próbálkozzon 5x újra.
-            # --retry-delay 0: Próbálja azonnal újra.
-            # --connect-timeout 5: A kapcsolódás max 5 másodperc.
+            # --retry 5: Ha a kapcsolat megszakad (56-os hiba), próbálkozzon 5x újra.
+            # --connect-timeout 5: A kapcsolódásra max 5 másodperc.
             STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
               --retry 5 --retry-delay 0 --connect-timeout 5 \
               http://localhost:8080/api/categories)
@@ -60,7 +59,7 @@ jobs:
             fi
             
             echo "Backend not ready (Status $STATUS_CODE). Waiting 5 seconds..."
-            sleep 5 # Várjunk 5 másodpercet a következő Polling ciklus előtt
+            sleep 5
           done
           echo "Backend failed to become ready within 5 minutes."
           exit 1
@@ -72,56 +71,48 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # ÚJ REPORTER TELEPÍTÉSE (Allure direktbe)
-      - name: Install Newman and Allure reporter
+      # Csak a Newman telepítése, reporter nélkül
+      - name: Install Newman
         run: |
-          npm install newman newman-reporter-allure
-      
+          npm install newman
+
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ Postman Mappánkénti Futtatás (Allure Reporter használatával)
+      # 1️⃣ Postman Mappánkénti Futtatás (KONZOL JELENTÉSSEL)
       - name: Run Postman API tests - 1. Guest User
-        env:
-          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Guest User" \
-            --reporters cli,allure \
+            --reporters cli \
             --timeout-request 5000 || true
             
       - name: Run Postman API tests - 2. User
-        env:
-          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "User" \
-            --reporters cli,allure \
+            --reporters cli \
             --timeout-request 5000 || true
             
       - name: Run Postman API tests - 3. Post
-        env:
-          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Post" \
-            --reporters cli,allure \
+            --reporters cli \
             --timeout-request 5000 || true
 
       - name: Run Postman API tests - 4. Comment
-        env:
-          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Comment" \
-            --reporters cli,allure \
+            --reporters cli \
             --timeout-request 5000 || true
             
-      # 2️⃣ Selenium tesztek futtatása
+      # 2️⃣ Selenium tesztek futtatása (Allure marad!)
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
@@ -131,9 +122,7 @@ jobs:
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
       # EREDMÉNYEK KEZELÉSE
-      - name: Check Allure Results files
-        run: ls -l ./reports/allure-results || echo "No Allure results generated"
-          
+      # CSAK A Selenium (pytest) ALLURE EREDMÉNYEK KERÜLNEK FELHASZNÁLÁSRA
       - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
