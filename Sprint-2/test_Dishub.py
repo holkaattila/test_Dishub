@@ -3,6 +3,8 @@ import pytest
 from Author_roles import AuthorRoles
 from LandingPage import LandingPageWebelements
 
+
+
 class BaseTest:
     """Alaposztály minden teszthez – kezeli a böngészőt."""
     def setup_method(self):
