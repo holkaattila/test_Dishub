@@ -43,26 +43,27 @@ jobs:
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
 
       # 4️⃣ Függőségek telepítése
-      - name: Install dependencies
+      - name: Install dependencies (Python)
         working-directory: ./Sprint-2
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 5️⃣ Telepítsd a Newman-t és az Allure riportert
-      - name: Install Newman and Allure reporter
+      # 5️⃣ Telepítsd a Newman-t és az Allure riportert (HELYI telepítés)
+      # 💡 JAVÍTÁS: A -g (globális) eltávolítása a jogosultsági hiba elkerülése érdekében
+      - name: Install Newman and Allure reporter (Local)
         run: |
-          npm install -g newman newman-reporter-allure
+          npm install newman newman-reporter-allure
 
       # 🔧 Készítsd elő a riport mappát
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results/api
 
       # 6️⃣ Futtasd a Postman (API) teszteket
+      # 💡 JAVÍTÁS: A helyi node_modules/.bin/newman parancsot használja
       - name: Run Postman API tests with Allure reporter
         run: |
-          mkdir -p ./reports/allure-results/api
-          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --reporters cli,allure \
             --reporter-allure-export ./reports/allure-results/api || true
@@ -91,10 +92,11 @@ jobs:
           keep_reports: 20
 
       # 9️⃣ Allure riport publikálása GitHub Pages-re
+      # 💡 JAVÍTÁS: A PUBLISH_DIR az 'allure-report'-ra mutat, ami a generált HTML riport
       - name: Deploy report to Github Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
         env:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
-          PUBLISH_DIR: ./reports/allure-history
+          PUBLISH_DIR: allure-report
