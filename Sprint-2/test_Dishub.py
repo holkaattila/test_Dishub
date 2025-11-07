@@ -114,7 +114,7 @@ class TestAuthorFunctions(BaseTest):
 
     @allure.description("Ellenőrzi, hogy a létrehozott recept megjelenik-e az aktív receptek listájában")
     def test_new_recipe_present(self):
-        self.login()
+        self.login() 
         recipe = getattr(self, "saved_recipe", self.roles.load_recipe())
         assert self.roles.is_recipe_present_in_active(recipe["Recipe_title"]), \
             f"A recept '{recipe['Recipe_title']}' nem található az aktív receptek között."
