@@ -19,6 +19,8 @@ class LandingPageWebelements(object):
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
         options.add_argument("--headless")
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-dev-shm-usage")
         self.browser = webdriver.Chrome(options=options)
         self.browser.maximize_window()
         self.browser.get(URL)
@@ -127,7 +129,7 @@ class LandingPageWebelements(object):
 
 
     def wait_for_url(self, expected_url, timeout=10):
-        WebDriverWait(self.browser, 10).until(lambda driver: expected_url in driver.current_url)
+        WebDriverWait(self.browser, timeout).until(lambda driver: expected_url in driver.current_url)
 
     def error_message_for_registration(self):
         """Visszaadja a regisztrációs hibaüzenet szövegét, ha van, különben None-t."""
