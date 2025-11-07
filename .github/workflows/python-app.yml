@@ -41,13 +41,12 @@ jobs:
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
           
       # ⚠️ KRITIKUS STABILIZÁCIÓ: MAXIMALIZÁLT ROBUSZTUS POLLING
-      # A legaggresszívebb beállítás az Exit Code 56 hiba kezelésére.
+      # A legagresszívebb beállítás az Exit Code 56 hiba kezelésére.
       - name: Wait for backend API to be ready (Maximized Polling)
         timeout-minutes: 5
         run: |
           echo "Waiting for http://localhost:8080/api/categories..."
-          for i in $(seq 1 20); do # Kevesebb iteráció, de 15 másodperces várakozás
-            # CURL paraméterek a stabilitásért: 5x azonnali retry + 5 mp timeout
+          for i in $(seq 1 20); do 
             STATUS_CODE=$(curl -s -o /dev/null -w "%{http_code}" \
               --retry 5 --retry-delay 0 --connect-timeout 5 \
               http://localhost:8080/api/categories)
@@ -70,22 +69,22 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
           
-      # Csak a Newman telepítése
-      - name: Install Newman
+      # Telepítjük a Newman-t és a JUnit reportert (a régi, működő logika)
+      - name: Install Newman and JUnit reporter
         run: |
-          npm install newman
-
+          npm install newman newman-reporter-junitfull
+      
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # 1️⃣ Postman Mappánkénti Futtatás (KONZOL JELENTÉSSEL)
-      # Nincs Allure, csak 'cli' reporter, így nem rontja el az Allure generálást.
+      # 1️⃣ Postman Mappánkénti Futtatás (JUnit XML generálása)
       - name: Run Postman API tests - 1. Guest User
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Guest User" \
-            --reporters cli \
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-guest.xml \
             --timeout-request 5000 || true
             
       - name: Run Postman API tests - 2. User
@@ -93,7 +92,8 @@ jobs:
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "User" \
-            --reporters cli \
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-user.xml \
             --timeout-request 5000 || true
             
       - name: Run Postman API tests - 3. Post
@@ -101,7 +101,8 @@ jobs:
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Post" \
-            --reporters cli \
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-post.xml \
             --timeout-request 5000 || true
 
       - name: Run Postman API tests - 4. Comment
@@ -109,10 +110,11 @@ jobs:
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Comment" \
-            --reporters cli \
+            --reporters cli,junitfull \
+            --reporter-junitfull-export ./reports/postman-junit-comment.xml \
             --timeout-request 5000 || true
             
-      # 2️⃣ Selenium tesztek futtatása (Csak ez generál Allure JSON-t)
+      # 2️⃣ Selenium tesztek futtatása (Allure)
       - name: Run Selenium tests with pytest and generate Allure results
         env:
           PYTHONPATH: ./Sprint-2
@@ -121,7 +123,14 @@ jobs:
         run: |
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
 
-      # EREDMÉNYEK KEZELÉSE
+      # EREDMÉNYEK KEZELÉSE (JUnit XML-ek átmásolása az Allure mappába)
+      - name: Copy JUnit XML into Allure Results folder
+        run: |
+          cp ./reports/postman-junit-guest.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-user.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-post.xml ./reports/allure-results/ || true
+          cp ./reports/postman-junit-comment.xml ./reports/allure-results/ || true
+          
       - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
