@@ -18,16 +18,18 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Python + Node környezet
-      - name: Set up Python and Node
+      # 2️⃣ Python + Node környezet beállítása
+      - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - uses: actions/setup-node@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: 18
 
-      # 3️⃣ Docker Compose indítása
+      # 3️⃣ Docker Compose futtatása (adatbázis + backend)
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
@@ -49,7 +51,7 @@ jobs:
           echo "❌ Backend did not start in time"
           docker ps
           docker logs backend || true
-          exit 0  # nem áll le, csak logol
+          exit 0  # ne álljon le
 
       # 5️⃣ Adatbázis importálása
       - name: Import database dump
@@ -63,12 +65,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 7️⃣ Newman telepítése (Postman CLI tesztekhez)
+      # 7️⃣ Newman (Postman CLI) telepítése
       - name: Install Newman and HTML reporter
         run: |
           npm install -g newman newman-reporter-htmlextra || true
 
-      # 8️⃣ Postman API tesztek futtatása + riport
+      # 8️⃣ Postman API tesztek futtatása
       - name: Run Postman API tests
         continue-on-error: true
         run: |
@@ -107,31 +109,38 @@ jobs:
           sudo chmod -R 777 ./reports/allure-history || true
           echo "✅ Postman report copied successfully."
 
+      # 1️⃣2️⃣ Postman link beszúrása az Allure index.html-be
       - name: Add Postman report link to Allure index
         if: always()
         run: |
-          INDEX_FILE="./reports/allure-history/index.html"
+          INDEX_FILE=$(find ./reports/allure-history -type f -name "index.html" | head -n 1)
           POSTMAN_FILE="./reports/allure-history/postman/index.html"
 
           if [ -f "$INDEX_FILE" ] && [ -f "$POSTMAN_FILE" ]; then
-             echo "🔗 Adding Postman report link to Allure index..."
-             awk '{
-               if ($0 ~ /<body>/) {
-          print "<div style=\"margin:20px;padding:10px;\"><a href=\"../postman/index.html\" target=\"_blank\" style=\"background:#0078D7;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;\">📘 View Postman API Report</a></div>"}
-          print
-          }' "$INDEX_FILE" > temp.html && mv temp.html "$INDEX_FILE"
-          echo "✅ Postman link inserted successfully."
-          else
-            echo "⚠️ Allure or Postman report not found, skipping link injection."
-            echo "INDEX_FILE: $INDEX_FILE"
-            echo "POSTMAN_FILE: $POSTMAN_FILE"
-            ls -R ./reports/allure-history || true
+            echo "✅ Allure index found at: $INDEX_FILE"
+            echo "✅ Postman report found at: $POSTMAN_FILE"
+            echo "🪄 Injecting Postman link into Allure index..."
+
+            LINK='<div style="margin:20px;padding:10px;text-align:center;"><a href="../postman/index.html" target="_blank" style="background:#0078D7;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;font-weight:bold;">📘 View Postman API Report</a></div>'
+
+            if grep -q "<body>" "$INDEX_FILE"; then
+              awk -v link="$LINK" '{
+                if ($0 ~ /<body>/) { print; print link; next }
+                print
+              }' "$INDEX_FILE" > temp.html && mv temp.html "$INDEX_FILE"
+            else
+              echo "⚠️ No <body> tag found — appending link to top of file."
+              echo "$LINK" | cat - "$INDEX_FILE" > temp.html && mv temp.html "$INDEX_FILE"
             fi
 
+            echo "✅ Postman link successfully inserted into Allure index."
+          else
+            echo "⚠️ Either Allure index or Postman report not found."
+            echo "Listing structure for debug:"
+            ls -R ./reports/allure-history || true
+          fi
 
-
-
-      # 1️⃣3️⃣ Publikálás GitHub Pages-re (Allure + Postman)
+      # 1️⃣3️⃣ Deploy Allure + Postman reports to GitHub Pages
       - name: Deploy Allure and Postman reports to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
