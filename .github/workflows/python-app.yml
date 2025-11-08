@@ -33,7 +33,7 @@ jobs:
         with:
           compose-file: "./Sprint-2/compose.yaml"
 
-      # 4️⃣ Várakozás, amíg a backend elérhető lesz
+      # 4️⃣ Backend elérhetőségének ellenőrzése
       - name: Wait for backend to be ready
         run: |
           echo "⏳ Waiting for backend to respond..."
@@ -49,7 +49,7 @@ jobs:
           echo "❌ Backend did not start in time"
           docker ps
           docker logs backend || true
-          exit 0  # ⚠️ Nem állítja le a buildet, csak logol
+          exit 0  # nem áll le, csak logol
 
       # 5️⃣ Adatbázis importálása
       - name: Import database dump
@@ -88,7 +88,7 @@ jobs:
         run: |
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true
 
-      # 1️⃣0️⃣ Allure riport generálása
+      # 🔟 Allure riport generálása
       - name: Generate Allure report
         if: always()
         uses: simple-elf/allure-report-action@master
@@ -97,20 +97,31 @@ jobs:
           allure_history: ./reports/allure-history
           keep_reports: 20
 
-      # 1️⃣1️⃣ Jogosultság javítása (root → runner)
+      # 1️⃣1️⃣ Jogosultság javítása
       - name: Fix permissions on allure-history
         if: always()
-        run: |
-          sudo chmod -R 777 ./reports/allure-history || true
+        run: sudo chmod -R 777 ./reports/allure-history || true
 
-      # 1️⃣2️⃣ Postman riport beillesztése az Allure oldal alá
+      # 1️⃣2️⃣ Postman riport bemásolása Allure alá
       - name: Copy Postman HTML report into Allure history
         if: always()
         run: |
           mkdir -p ./reports/allure-history/postman
           cp -r ./reports/postman/* ./reports/allure-history/postman/ || true
 
-      # 1️⃣3️⃣ GitHub Pages publikálás (Allure + Postman együtt)
+      # 1️⃣3️⃣ Gomb hozzáadása az Allure indexhez
+      - name: Add Postman report link to Allure index
+        if: always()
+        run: |
+          INDEX_FILE="./reports/allure-history/index.html"
+          if [ -f "$INDEX_FILE" ]; then
+            echo "Adding Postman report link to Allure index..."
+            sed -i 's#<body>#<body><div style="margin:20px;padding:10px;"><a href="postman/index.html" target="_blank" style="background:#0078D7;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;">📘 View Postman API Report</a></div>#' "$INDEX_FILE"
+          else
+            echo "⚠️ Allure index.html not found, skipping link injection"
+          fi
+
+      # 1️⃣4️⃣ GitHub Pages publikálás (Allure + Postman együtt)
       - name: Deploy Allure + Postman reports to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
@@ -118,3 +129,11 @@ jobs:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
           PUBLISH_DIR: ./reports/allure-history
+
+      # 1️⃣5️⃣ Postman riport mentése artifactként
+      - name: Upload Postman HTML report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-report
+          path: ./reports/postman/index.html
