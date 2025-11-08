@@ -18,7 +18,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Környezet beállítása
+      # 2️⃣ Környezet beállítása (Python + Node)
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
@@ -67,58 +67,31 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 7️⃣ Newman és Allure reporter telepítése
-      - name: Install Newman and Allure reporter
+      # 7️⃣ Newman + htmlextra telepítése
+      - name: Install Newman and HTML reporter
         run: |
-          npm install newman newman-reporter-allure
+          npm install -g newman newman-reporter-htmlextra
 
-      # 8️⃣ Allure results mappa
-      - name: Prepare allure-results folder
-        run: mkdir -p ./reports/allure-results
-
-      # 9️⃣ Postman API tesztek
-      - name: Run Postman API tests - Guest User
+      # 8️⃣ Postman API tesztek + HTML riport
+      - name: Run Postman API tests
         run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+          mkdir -p ./reports
+          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Guest User" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
+            --reporters cli,htmlextra \
+            --reporter-htmlextra-export ./reports/postman-report.html || true
 
-      - name: Run Postman API tests - User
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "User" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
-
-      - name: Run Postman API tests - Post
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Post" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
-
-      - name: Run Postman API tests - Comment
-        run: |
-          ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
-            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
-            --folder "Comment" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
-
-      # 🔹 Selenium tesztek (pytest)
-      - name: Run Selenium tests with pytest
+      # 9️⃣ Selenium (pytest) tesztek + Allure riport
+      - name: Run Selenium tests with Allure
         working-directory: ./Sprint-2
         run: |
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true
 
-      # 🔹 Allure riport generálás és publikálás
-      - name: List Allure results
+      # 🔟 Ellenőrzés
+      - name: Check Allure results
         run: ls -l ./reports/allure-results || echo "⚠️ No Allure results found"
 
+      # 1️⃣1️⃣ Allure riport generálása
       - name: Generate Allure report
         if: always()
         uses: simple-elf/allure-report-action@master
@@ -127,6 +100,7 @@ jobs:
           allure_history: ./reports/allure-history
           keep_reports: 20
 
+      # 1️⃣2️⃣ Allure publikálása (Selenium)
       - name: Deploy Allure report to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
@@ -134,3 +108,10 @@ jobs:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
           PUBLISH_DIR: ./reports/allure-history
+
+      # 1️⃣3️⃣ Postman HTML riport feltöltése artifactként
+      - name: Upload Postman HTML report
+        uses: actions/upload-artifact@v4
+        with:
+          name: postman-report
+          path: ./reports/postman-report.html
