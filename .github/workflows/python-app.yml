@@ -18,7 +18,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # 2️⃣ Python és Node.js környezet beállítása
+      # 2️⃣ Környezet beállítása (Python + Node)
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
@@ -32,13 +32,13 @@ jobs:
       - name: Clear pip cache
         run: pip cache purge
 
-      # 3️⃣ Docker Compose futtatása
+      # 3️⃣ Docker indítása
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
           compose-file: "./Sprint-2/compose.yaml"
 
-      # 4️⃣ Várunk, amíg a backend tényleg működik
+      # 4️⃣ Backend elérhetőségének ellenőrzése
       - name: Wait for backend to be ready
         run: |
           echo "Waiting for backend to respond on port 8080..."
@@ -60,56 +60,54 @@ jobs:
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
 
-      # 6️⃣ Python függőségek telepítése
+      # 6️⃣ Python csomagok telepítése
       - name: Install Python dependencies
         working-directory: ./Sprint-2
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
-      # 7️⃣ Newman + Allure reporter telepítése
+      # 7️⃣ Newman + Allure2 telepítése
       - name: Install Newman and Allure reporter
         run: |
-          npm install newman newman-reporter-allure
+          npm install newman newman-reporter-allure2
 
-      # 8️⃣ Allure eredmények könyvtár előkészítése (KÖZÖS)
+      # 8️⃣ Allure eredmények mappa létrehozása (közös)
       - name: Prepare allure-results folder
         run: mkdir -p ./reports/allure-results
 
-      # 9️⃣ Postman tesztek futtatása (mind ugyanabba a mappába ment)
+      # 9️⃣ Postman tesztek futtatása (mappánként, Allure2 export)
       - name: Run Postman API tests - Guest User
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Guest User" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
+            --reporters cli,allure2 \
+            --reporter-allure2-export ./Sprint-2/../reports/allure-results || true
 
       - name: Run Postman API tests - User
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "User" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
+            --reporters cli,allure2 \
+            --reporter-allure2-export ./Sprint-2/../reports/allure-results || true
 
       - name: Run Postman API tests - Post
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Post" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
+            --reporters cli,allure2 \
+            --reporter-allure2-export ./Sprint-2/../reports/allure-results || true
 
       - name: Run Postman API tests - Comment
         run: |
           ./node_modules/.bin/newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
             -e "Sprint-2/Sprint_2_env.postman_environment.json" \
             --folder "Comment" \
-            --reporters cli,allure \
-            --reporter-allure-export ./Sprint-2/../reports/allure-results || true
-
-      # 🔹 Most minden Postman + Selenium teszt közös Allure-mappába ír
+            --reporters cli,allure2 \
+            --reporter-allure2-export ./Sprint-2/../reports/allure-results || true
 
       # 🔹 Selenium (pytest) tesztek futtatása
       - name: Run Selenium tests with pytest
@@ -117,11 +115,11 @@ jobs:
         run: |
           pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true
 
-      # 🔹 Ellenőrzés
+      # 🔹 Ellenőrzés: tényleg vannak-e Allure fájlok
       - name: List Allure results
         run: ls -l ./reports/allure-results || echo "⚠️ No Allure results found"
 
-      # 🔹 Allure riport generálása és publikálása
+      # 🔹 Allure riport generálása
       - name: Generate Allure report
         if: always()
         uses: simple-elf/allure-report-action@master
@@ -130,6 +128,7 @@ jobs:
           allure_history: ./reports/allure-history
           keep_reports: 20
 
+      # 🔹 Riport publikálása GitHub Pages-re
       - name: Deploy Allure report to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
