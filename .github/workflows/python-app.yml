@@ -97,34 +97,25 @@ jobs:
           allure_history: ./reports/allure-history
           keep_reports: 20
 
-      # 1️⃣1️⃣ Jogosultság javítása
-      - name: Fix permissions on allure-history
-        if: always()
-        run: sudo chmod -R 777 ./reports/allure-history || true
-
-      # 1️⃣2️⃣ Postman riport bemásolása Allure alá
+      # 1️⃣1️⃣ Másolás és jogosultságok fix a Postman riporthoz
       - name: Copy Postman HTML report into Allure history
         if: always()
         run: |
-          mkdir -p ./reports/allure-history/postman
-          cp -r ./reports/postman/* ./reports/allure-history/postman/ || true
+          echo "📁 Copying Postman report into Allure history..."
+          sudo mkdir -p ./reports/allure-history/postman
+          sudo cp -r ./reports/postman/* ./reports/allure-history/postman/ || true
+          sudo chmod -R 777 ./reports/allure-history || true
+          echo "✅ Postman report copied successfully."
 
-      - name: Add Postman report link to Allure index
+      # 1️⃣2️⃣ Deploy Allure + Postman reports to GitHub Pages
+      - name: Deploy Allure and Postman reports to GitHub Pages
         if: always()
-        run: |
-          INDEX_FILE="./reports/allure-history/index.html"
-          POSTMAN_FILE="./reports/allure-history/postman/index.html"
-          if [ -f "$INDEX_FILE" ] && [ -f "$POSTMAN_FILE" ]; then
-            echo "Adding Postman report link to Allure index using awk..."
-            awk '{
-              print $0;
-              if ($0 ~ /<body>/) {
-                print "<div style=\"margin:20px;padding:10px;\"><a href=\"postman/index.html\" target=\"_blank\" style=\"background:#0078D7;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;\">View Postman API Report</a></div>";
-              }
-            }' "$INDEX_FILE" > tmpfile && mv tmpfile "$INDEX_FILE"
-          else
-            echo "⚠️ Allure index.html or Postman report not found, skipping link injection"
-          fi
+        uses: peaceiris/actions-gh-pages@v2
+        env:
+          PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PUBLISH_BRANCH: gh-pages
+          PUBLISH_DIR: ./reports/allure-history
+
 
 
       # 1️⃣4️⃣ GitHub Pages publikálás (Allure + Postman együtt)
