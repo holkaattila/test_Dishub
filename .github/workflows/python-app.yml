@@ -109,16 +109,18 @@ jobs:
           mkdir -p ./reports/allure-history/postman
           cp -r ./reports/postman/* ./reports/allure-history/postman/ || true
 
-      # 1️⃣3️⃣ Gomb hozzáadása az Allure indexhez
+      # 1️⃣3️⃣ Gomb hozzáadása az Allure indexhez (javított, stabil verzió)
       - name: Add Postman report link to Allure index
         if: always()
         run: |
           INDEX_FILE="./reports/allure-history/index.html"
-          if [ -f "$INDEX_FILE" ]; then
+          POSTMAN_FILE="./reports/allure-history/postman/index.html"
+          if [ -f "$INDEX_FILE" ] && [ -f "$POSTMAN_FILE" ]; then
             echo "Adding Postman report link to Allure index..."
-            sed -i 's#<body>#<body><div style="margin:20px;padding:10px;"><a href="postman/index.html" target="_blank" style="background:#0078D7;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;">📘 View Postman API Report</a></div>#' "$INDEX_FILE"
+            LINK='<div style="margin:20px;padding:10px;"><a href="postman/index.html" target="_blank" style="background:#0078D7;color:white;padding:10px 15px;border-radius:6px;text-decoration:none;">View Postman API Report</a></div>'
+            sed -i "s#<body>#<body>${LINK}#" "$INDEX_FILE"
           else
-            echo "⚠️ Allure index.html not found, skipping link injection"
+            echo "⚠️ Allure index.html or Postman report not found, skipping link injection"
           fi
 
       # 1️⃣4️⃣ GitHub Pages publikálás (Allure + Postman együtt)
