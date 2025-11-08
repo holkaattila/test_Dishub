@@ -14,60 +14,127 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # 1️⃣ Kód beolvasása a repóból
       - name: Checkout repository
         uses: actions/checkout@v4
-      
-      # Környezeti beállítások
+
+      # 2️⃣ Python környezet beállítása
       - name: Set up Python 3.10
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
-      - name: Set up Node.js 18 
+
+      # 3️⃣ Node.js (Newman miatt)
+      - name: Set up Node.js 18
         uses: actions/setup-node@v4
         with:
           node-version: 18
+
       - name: Clear pip cache
         run: pip cache purge
 
-      # Docker indítása
+      # 4️⃣ Docker Compose futtatása
       - name: Run docker-compose
         uses: hoverkraft-tech/compose-action@v2.0.1
         with:
           compose-file: "./Sprint-2/compose.yaml"
-          
-      # Adatbázis importálása
+
+      # 5️⃣ Várunk, amíg minden szolgáltatás elindul
+      - name: Wait for backend to be ready
+        run: |
+          echo "Waiting for backend to be healthy..."
+          for i in {1..30}; do
+            if curl -sSf http://localhost:8080/actuator/health | grep -q '"UP"'; then
+              echo "Backend is UP ✅"
+              exit 0
+            fi
+            echo "Backend not ready yet... retrying ($i)"
+            sleep 3
+          done
+          echo "Backend did not start in time ❌"
+          docker ps
+          docker logs backend || true
+          exit 1
+
+      # 6️⃣ Adatbázis betöltése dumpból
       - name: Import database dump
         run: |
           docker exec -i database mysql -uroot -ptest1234 blog < Sprint-2/dump2.sql
-          
-      # ✅ VÉGLEGES STABILIZÁCIÓ: FIX, HOSSZÚ VÁRAKOZÁS
-      # Mivel nincs szükség speciális Pollingra, hagyjunk elég időt a backendnek
-      - name: Wait for application to fully boot
-        run: |
-          echo "Sleeping for 30 seconds to allow the backend to fully stabilize."
-          sleep 30 
 
-      # FÜGGŐSÉGEK TELEPÍTÉSE
+      # 7️⃣ Python függőségek telepítése
       - name: Install dependencies (Python)
         working-directory: ./Sprint-2
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          
-      # Jelentés mappa előkészítése
+
+      # 8️⃣ Newman és Allure telepítése
+      - name: Install Newman and Allure reporter
+        run: |
+          npm install -g newman newman-reporter-allure
+
+      # 9️⃣ Jelentésmappa előkészítése
       - name: Prepare report folder
         run: mkdir -p ./reports/allure-results
 
-      # Selenium tesztek futtatása (Csak ez fut)
-      - name: Run Selenium tests with pytest and generate Allure results
+      # 🧩 10️⃣ POSTMAN TESZTEK MAPPÁNKÉNT (environment láncolással)
+
+      - name: Run Postman API tests - Guest User
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
+        run: |
+          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e "Sprint-2/Sprint_2_env.postman_environment.json" \
+            --folder "Guest User" \
+            --reporters cli,allure \
+            --timeout-request 10000 \
+            --export-environment Sprint-2/tmp_env_after_guest.json || true
+
+      - name: Run Postman API tests - User
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
+        run: |
+          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e Sprint-2/tmp_env_after_guest.json \
+            --folder "User" \
+            --reporters cli,allure \
+            --timeout-request 10000 \
+            --export-environment Sprint-2/tmp_env_after_user.json || true
+
+      - name: Run Postman API tests - Post
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
+        run: |
+          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e Sprint-2/tmp_env_after_user.json \
+            --folder "Post" \
+            --reporters cli,allure \
+            --timeout-request 10000 \
+            --export-environment Sprint-2/tmp_env_after_post.json || true
+
+      - name: Run Postman API tests - Comment
+        env:
+          NEWMAN_ALLURE_OUTPUT: ./reports/allure-results
+        run: |
+          newman run "Sprint-2/API Test Sprint 2.postman_collection.json" \
+            -e Sprint-2/tmp_env_after_post.json \
+            --folder "Comment" \
+            --reporters cli,allure \
+            --timeout-request 10000 || true
+
+      # 🧪 11️⃣ SELENIUM TESZTEK (Pytest)
+      - name: Run Selenium tests with pytest
+        working-directory: ./Sprint-2
         env:
           PYTHONPATH: ./Sprint-2
-          GITHUB_ACTIONS: true
-        working-directory: ./Sprint-2
         run: |
-          pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true 
+          pytest -p allure_pytest test_Dishub.py --alluredir=../reports/allure-results || true
 
-      # EREDMÉNYEK KEZELÉSE
+      # 📊 12️⃣ Riport fájlok ellenőrzése
+      - name: Check Allure Results
+        run: ls -R ./reports/allure-results || echo "No Allure results generated"
+
+      # 🧾 13️⃣ Allure report generálása
       - name: Allure Report action from marketplace
         if: always()
         uses: simple-elf/allure-report-action@master
@@ -75,11 +142,12 @@ jobs:
           allure_results: ./reports/allure-results
           allure_history: ./reports/allure-history
           keep_reports: 20
-          
-      - name: Deploy Allure Report to Github Pages
+
+      # 🌐 14️⃣ Publikálás GitHub Pages-re
+      - name: Deploy Allure Report to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v2
         env:
           PERSONAL_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_BRANCH: gh-pages
-          PUBLISH_DIR: allure-report
+          PUBLISH_DIR: ./reports/allure-history
