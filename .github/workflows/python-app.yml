@@ -110,26 +110,22 @@ jobs:
           sudo chmod -R 777 ./reports/allure-history || true
           echo "✅ Postman report copied successfully."
 
-      # 1️⃣2️⃣ Allure + Postman riportok publikálása GitHub Pages-re
-      - name: Deploy Allure + Postman reports to GitHub Pages
-        if: always()
-        run: |
-          echo "📦 Preparing final report structure..."
-          mkdir -p ./final_reports
-          cp -r ./reports/allure-history/* ./final_reports/ || true
-          mkdir -p ./final_reports/postman
-          cp -r ./reports/postman/* ./final_reports/postman/ || true
-          echo "✅ Combined Allure + Postman reports ready for deploy."
-        shell: bash
-
-      - name: Publish combined reports to GitHub Pages
+      # 1️⃣2️⃣ Allure riport publikálása GitHub Pages-re
+      - name: Deploy Allure report to GitHub Pages
         if: always()
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./final_reports
-          keep_files: true
+          publish_dir: ./reports/allure-history
 
+      # 1️⃣3️⃣ Postman riport publikálása külön mappába
+      - name: Deploy Postman report to GitHub Pages
+        if: always()
+        uses: peaceiris/actions-gh-pages@v3
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./reports/postman
+          destination_dir: postman
 
       # 1️⃣4️⃣ Postman riport mentése artifactként is
       - name: Upload Postman HTML report
