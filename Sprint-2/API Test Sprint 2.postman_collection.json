@@ -2447,10 +2447,11 @@
 									"    pm.expect(pm.response.text()).to.include(\"jwt\");\r",
 									"});\r",
 									"\r",
+									"{\r",
 									"const responseBody = pm.response.json();\r",
 									"const jwt = responseBody.jwt;\r",
 									"pm.environment.set(\"authortoken\", jwt)\r",
-									"\r",
+									"}\r",
 									""
 								],
 								"type": "text/javascript",
