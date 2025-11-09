@@ -2677,7 +2677,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"recipeId\": \"15\",\r\n    \"author\": \"User\",\r\n    \"commentBody\": \"komment\"\r\n}",
+							"raw": "{\r\n    \"name\": \"{{categoryName}}\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2685,13 +2685,12 @@
 							}
 						},
 						"url": {
-							"raw": "{{BaseURL}}/comments/11",
+							"raw": "{{BaseURL}}/categories",
 							"host": [
 								"{{BaseURL}}"
 							],
 							"path": [
-								"comments",
-								"11"
+								"categories"
 							]
 						}
 					},
@@ -2738,7 +2737,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"name\": \"Lactose-free\"\r\n}",
+							"raw": "",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2802,7 +2801,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{BaseURL}}/users/subscribe?authorId=2&userId=29",
+							"raw": "{{BaseURL}}/users/subscribe?authorId=6&userId=28",
 							"host": [
 								"{{BaseURL}}"
 							],
@@ -2813,11 +2812,11 @@
 							"query": [
 								{
 									"key": "authorId",
-									"value": "2"
+									"value": "6"
 								},
 								{
 									"key": "userId",
-									"value": "29"
+									"value": "28"
 								}
 							]
 						}
@@ -2869,7 +2868,7 @@
 							}
 						},
 						"url": {
-							"raw": "{{BaseURL}}/users/unSubscribe?authorEmail=tamas@gmail.com&userEmail=ptayylmqvnjewhlaqv@nespf.com",
+							"raw": "{{BaseURL}}/users/unSubscribe?authorEmail=peter@me.com&userEmail=holka.attila@freemail.hu",
 							"host": [
 								"{{BaseURL}}"
 							],
@@ -2880,11 +2879,11 @@
 							"query": [
 								{
 									"key": "authorEmail",
-									"value": "tamas@gmail.com"
+									"value": "peter@me.com"
 								},
 								{
 									"key": "userEmail",
-									"value": "ptayylmqvnjewhlaqv@nespf.com"
+									"value": "holka.attila@freemail.hu"
 								}
 							]
 						}
@@ -3036,8 +3035,8 @@
 							"listen": "test",
 							"script": {
 								"exec": [
-									"pm.test(\"Status code is 200\", function () {\r",
-									"    pm.response.to.have.status(200);\r",
+									"pm.test(\"Status code is 401\", function () {\r",
+									"    pm.response.to.have.status(401);\r",
 									"});\r",
 									"\r",
 									"pm.test(\"Response time is less than 1000ms\", function () {\r",
@@ -3122,7 +3121,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"recipeId\": 45,\r\n    \"userId\": 29,\r\n    \"rating\": 5\r\n}",
+							"raw": "{\r\n    \"recipeId\": 21,\r\n    \"userId\": 28,\r\n    \"rating\": 5\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
