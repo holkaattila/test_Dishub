@@ -478,10 +478,11 @@
 									"    pm.expect(pm.response.text()).to.include(\"jwt\");\r",
 									"});\r",
 									"\r",
+									"{\r",
 									"const responseBody = pm.response.json();\r",
 									"const jwt = responseBody.jwt;\r",
 									"pm.environment.set(\"userjwt\", jwt)\r",
-									"\r",
+									"}\r",
 									""
 								],
 								"type": "text/javascript",
@@ -508,7 +509,7 @@
 						"header": [],
 						"body": {
 							"mode": "raw",
-							"raw": "{\r\n    \"email\": \"ptayylmqvnjewhlaqv@nespf.com\",\r\n    \"password\": \"Surrender\"\r\n}",
+							"raw": "{\r\n    \"email\": \"{{useremail}}\",\r\n    \"password\": \"test1234\"\r\n}",
 							"options": {
 								"raw": {
 									"language": "json"
@@ -2428,7 +2429,7 @@
 			"name": "Author user",
 			"item": [
 				{
-					"name": "Get Token Copy",
+					"name": "Get Token",
 					"event": [
 						{
 							"listen": "test",
@@ -2495,7 +2496,7 @@
 					"response": []
 				},
 				{
-					"name": "Validate Token Copy",
+					"name": "Validate Token",
 					"event": [
 						{
 							"listen": "test",
@@ -2509,7 +2510,7 @@
 									"    pm.expect(pm.response.responseTime).to.be.below(1000);\r",
 									"});\r",
 									"\r",
-									"pm.test(\"Your test name\", function () {\r",
+									"pm.test(\"Token is valid?\", function () {\r",
 									"    var jsonData = pm.response.json();\r",
 									"    pm.expect(jsonData.valid).to.eql(true);\r",
 									"});\r",
@@ -2568,7 +2569,7 @@
 								"exec": [
 									"pm.test(\"Emailcím\", function () {\r",
 									"    var jsonData = pm.response.json();\r",
-									"    pm.expect(jsonData.email).to.eql(\"xjkhwdkxebsvsjxpgg@fxavaj.com\");\r",
+									"    pm.expect(jsonData.email).to.eql(\"holka.attila@freemail.hu\");\r",
 									"});\r",
 									"\r",
 									"pm.test(\"Status code is 200\", function () {\r",
