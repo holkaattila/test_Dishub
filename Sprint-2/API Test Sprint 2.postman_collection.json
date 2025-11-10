@@ -1549,7 +1549,7 @@
 								{
 									"key": "profilePicture",
 									"type": "file",
-									"src": "./Sprint-2/test_img.jpeg"
+									"src": "test_img.jpeg"
 								}
 							]
 						},
