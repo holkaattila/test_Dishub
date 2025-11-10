@@ -103,9 +103,9 @@ class LandingPageWebelements(object):
         self.button_submit_new_user()
 
         if os.getenv("GITHUB_ACTIONS"):
-            host = "127.0.0.1"
-        else:
             host = "database"
+        else:
+            host = "127.0.0.1"
 
         database = "blog"
 
@@ -117,7 +117,8 @@ class LandingPageWebelements(object):
                 database=database
             )
             cursor = conn.cursor()
-            cursor.execute("UPDATE users SET enabled = 1 WHERE email = %s;", (email,))
+            cursor.execute("UPDATE user SET enabled = 1 WHERE LOWER(email) = LOWER(%s);", (email,))
+            print(f"[DEBUG] Rows affected: {cursor.rowcount}")
             conn.commit()
             print(f"[INFO] User '{email}' enabled successfully in database '{database}'.")
         except mysql.connector.Error as err:
