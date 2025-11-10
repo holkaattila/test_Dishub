@@ -108,6 +108,7 @@ class LandingPageWebelements(object):
         database = "blog"
 
         try:
+            time.sleep(3)
             conn = mysql.connector.connect(
                 host=host,
                 user="root",
