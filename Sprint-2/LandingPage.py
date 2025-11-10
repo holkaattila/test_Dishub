@@ -102,10 +102,8 @@ class LandingPageWebelements(object):
         self.input_password().send_keys(password)
         self.button_submit_new_user()
 
-        if os.getenv("GITHUB_ACTIONS"):
-            host = "database"
-        else:
-            host = "127.0.0.1"
+
+        host = "127.0.0.1"
 
         database = "blog"
 
