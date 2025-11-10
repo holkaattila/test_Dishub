@@ -35,13 +35,20 @@ class TestLandingPage(BaseTest):
     @allure.description("Regisztráció pozitív ágon, ellenőrzi, hogy átirányít-e az oldal a bejelentkezési oldalra")
     def test_registration(self):
         self.page.registration(
-            email="Teszt007@email.com",
+            email="Teszt01@email.com",
             name="tesztuser",
             password="test1234"
         )
         self.page.wait_for_url("authentication")
         assert "authentication" in self.page.browser.current_url, \
             "Regisztráció után nem az authentication oldalra irányított."
+
+    def test_login(self, email="Teszt01@email.com", password="test1234"):
+        self.page.scroll_page_down()
+        self.page.input_email().send_keys(email)
+        self.page.input_password().send_keys(password)
+        self.page.button_login().click()
+        assert self.page.actual_email() == email, "Sikertelen bejelentkezés!"
 
     @allure.description("Ellenőrzi, hogy hibás emailcím megadásakor a rendszer a megfelelő hibaüzenetet írja ki.")
     def test_registration_with_invalid_email(self):
