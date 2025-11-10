@@ -18,7 +18,7 @@ class LandingPageWebelements(object):
         options = Options()
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
-        # options.add_argument("--headless")
+        options.add_argument("--headless")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
         self.browser = webdriver.Chrome(options=options)
