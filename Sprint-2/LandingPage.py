@@ -153,7 +153,12 @@ class LandingPageWebelements(object):
             return None
 
     def error_message_for_login(self):
-        message = WebDriverWait(self.browser,5).until(EC.visibility_of_element_located((By.XPATH, '//div[@class="is-invalid text-danger ng-star-inserted"]')))
+        message = WebDriverWait(self.browser, 5).until(
+            EC.visibility_of_element_located((By.XPATH, '//div[@class="is-invalid text-danger ng-star-inserted"]'))
+        )
+        # Görgetés a hibaüzenethez, hogy látható legyen
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", message)
         return message.text
+
 
 
