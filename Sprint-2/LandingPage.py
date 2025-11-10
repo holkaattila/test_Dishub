@@ -48,9 +48,12 @@ class LandingPageWebelements(object):
     def filter(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "filter-form-link")))
 
-
     def input_search_(self):
-        return WebDriverWait(self.browser, 10).until(EC.presence_of_element_located((By.XPATH, '//input[@placeholder="Search"]')))
+        search_input = WebDriverWait(self.browser, 10).until(
+            EC.element_to_be_clickable((By.XPATH, '//input[@placeholder="Search"]'))
+        )
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", search_input)
+        return search_input
 
     def button_search(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.XPATH, '//button[@class="btn-search"]')))
