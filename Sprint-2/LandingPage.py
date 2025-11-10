@@ -69,10 +69,11 @@ class LandingPageWebelements(object):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "password")))
 
     def button_login(self):
-        button = WebDriverWait(self.browser, 5).until(
-            EC.presence_of_element_located((By.XPATH, '//button[text()="Login"]'))
-        )
+        button = WebDriverWait(self.browser, 10).until(
+            EC.element_to_be_clickable((By.XPATH, '//button[text()="Login"]')))
+
         self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", button)
+        time.sleep(0.5)
         return button
 
     def button_sign_up(self):
