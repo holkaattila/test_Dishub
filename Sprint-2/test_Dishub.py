@@ -1,5 +1,4 @@
 import allure
-import pytest
 from Author_roles import AuthorRoles
 from LandingPage import LandingPageWebelements
 
@@ -10,15 +9,13 @@ class BaseTest:
     def setup_method(self):
         self.page = LandingPageWebelements()
         self.page.setup_method()
-        self.author = AuthorRoles(self.page)  # ✅ átadjuk a page-et
+        self.roles = AuthorRoles(self.page)  #  átadjuk a page-et
 
 
     def teardown_method(self):
-        """Böngésző bezárása minden teszt után."""
         self.page.teardown_method()
 
     def login(self, email="holka.attila@freemail.hu", password="test1234"):
-        """Egységes login metódus."""
         self.page.scroll_page_down()
         self.page.input_email().send_keys(email)
         self.page.input_password().send_keys(password)
@@ -38,7 +35,7 @@ class TestLandingPage(BaseTest):
     @allure.description("Regisztráció pozitív ágon, ellenőrzi, hogy átirányít-e az oldal a bejelentkezési oldalra")
     def test_registration(self):
         self.page.registration(
-            email="Teszt005@email.com",
+            email="Teszt007@email.com",
             name="tesztuser",
             password="test1234"
         )
@@ -122,10 +119,10 @@ class TestAuthorFunctions(BaseTest):
 
     @allure.description("Ellenőrzi, hogy az oldalon a keresés funkcióval elérhető-e az új recept")
     def test_recipe_search(self):
-        recipe = getattr(self, "saved_recipe", self.roles.load_recipe())
+        searched = self.roles.search_new_recipe()
+        founded = self.roles.recipe_title_in_search()
+        assert searched == founded
 
-        assert self.roles.is_recipe_present_in_search(recipe["Recipe_title"]), \
-            f"A keresés nem találta meg a receptet: {recipe['Recipe_title']}"
 
 
 

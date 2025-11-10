@@ -1,12 +1,8 @@
 import time
-
-from selenium.common import TimeoutException
-
 from LandingPage import LandingPageWebelements
 import json
 import os
 from pathlib import Path
-
 from selenium.webdriver.common.by import By
 from selenium.webdriver.support.select import Select
 from selenium.webdriver.support.ui import WebDriverWait
@@ -18,11 +14,6 @@ from selenium.webdriver.common.action_chains import ActionChains
 class AuthorRoles(LandingPageWebelements):
 
     def __init__(self, page: LandingPageWebelements):
-        """
-        Author szerepkörhöz tartozó funkciók.
-        A page paraméter a LandingPageWebelements példány,
-        amin keresztül elérhető a böngésző.
-        """
         self.page = page
         self.browser = page.browser
 
@@ -61,11 +52,9 @@ class AuthorRoles(LandingPageWebelements):
     def new_recipe_input_image(self):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.ID, "image")))
 
-    from pathlib import Path
 
     def image_upload(self, file_name="Sprint-2/sajttorta.jpg"):
         file_path = str(Path(file_name).resolve())
-        print("Uploading image from:", file_path)  # Debug
         upload_input = WebDriverWait(self.browser, 5).until(
             EC.element_to_be_clickable((By.ID, 'image'))
         )
@@ -86,7 +75,6 @@ class AuthorRoles(LandingPageWebelements):
             self.new_recipe_ingredients()
             self.new_recipe_ingredients().clear()
             self.new_recipe_ingredients().send_keys(ingredient)
-
             self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", self.new_recipe_add_ingredients())
             time.sleep(0.5)
             self.new_recipe_add_ingredients().click()
@@ -96,7 +84,7 @@ class AuthorRoles(LandingPageWebelements):
             EC.element_to_be_clickable((By.XPATH, '//button[contains(text(), "Submit")]'))
         )
         self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", button)
-        time.sleep(0.5)  # kis várakozás a scroll után
+        time.sleep(0.5)
         button.click()
 
 
@@ -119,7 +107,6 @@ class AuthorRoles(LandingPageWebelements):
         """Teljes folyamat egy új recept létrehozásához és mentéséhez."""
         self.menu()
         self.new_recipe()
-
         recipe = self.load_recipe()
         self.new_recipe_title().send_keys(recipe["Recipe_title"])
         self.new_recipe_subtitle().send_keys(recipe["Subtitle"])
@@ -127,12 +114,10 @@ class AuthorRoles(LandingPageWebelements):
         self.new_recipe_preparation_time().send_keys(recipe["preparation_Time"])
         self.new_recipe_difficulty(recipe["select_difficulty"]).click()
         self.new_recipe_cost(recipe["select_cost"]).click()
-
         self.scroll_page_down()
         self.add_all_ingredients(recipe["ingredients"])
         self.image_upload("sajttorta.jpg")
         self.new_recipe_instructions().send_keys(recipe["instructions"])
-
         self.scroll_page_down()
         self.button_submit()
         message = self.succes_message()
@@ -150,26 +135,17 @@ class AuthorRoles(LandingPageWebelements):
         return recipe_title in active_titles
 
 
-    def is_recipe_present_in_search(self, recipe_title: str) -> bool:
-        """
-        Megkeresi a megadott recept nevét a keresőmező segítségével.
-        Visszatér True-val, ha a recept megjelenik a találatok között.
-        """
+    def search_new_recipe(self):
+        recipe = self.load_recipe()
+        recipe_title = recipe["Recipe_title"]
         search_input = self.page.input_search_()
         search_input.clear()
-        search_input.send_keys(recipe_title)
+        search_input.send_keys(recipe_title.lower())
         self.page.button_search().click()
+        WebDriverWait(self.browser, 10).until(EC.presence_of_element_located((By.CLASS_NAME, "recipe-title")))
+        return recipe_title
 
-        # Várunk, amíg betöltődnek a találatok
-        try:
-            WebDriverWait(self.browser, 10).until(
-                EC.presence_of_element_located((By.XPATH, '//div[contains(@class, "recipe-list")]'))
-            )
 
-            # Most megnézzük, van-e a cím a találatokban
-            elements = self.browser.find_elements(By.XPATH, f'//*[contains(text(), "{recipe_title}")]')
-            return len(elements) > 0
-        except TimeoutException:
-            print(f"[WARN] A keresés nem adott vissza találatot {recipe_title} névre.")
-            return False
-
+    def recipe_title_in_search(self):
+        results = WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.CLASS_NAME, 'recipe-title')))
+        return results.text
