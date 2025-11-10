@@ -1,20 +1,3 @@
-# import os
-# import datetime
-#
-# def save_screenshot(driver, test_name: str):
-#     """Képernyőkép mentése a Sprint-2/screenshots mappába."""
-#     timestamp = datetime.datetime.now().strftime("%Y-%m-%d_%H-%M-%S")
-#     folder = os.path.join(os.path.dirname(__file__), "screenshots")
-#     os.makedirs(folder, exist_ok=True)
-#     file_path = os.path.join(folder, f"{test_name}_{timestamp}.png")
-#
-#     try:
-#         driver.save_screenshot(file_path)
-#         print(f"[✅] Screenshot mentve: {file_path}")
-#     except Exception as e:
-#         print(f"[⚠️] Screenshot mentése sikertelen: {e}")
-
-
 import pytest
 import allure
 
