@@ -50,7 +50,7 @@ class LandingPageWebelements(object):
 
 
     def input_search_(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.XPATH, '//input[@placeholder="Search"]')))
+        return WebDriverWait(self.browser, 10).until(EC.presence_of_element_located((By.XPATH, '//input[@placeholder="Search"]')))
 
     def button_search(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.XPATH, '//button[@class="btn-search"]')))
@@ -120,7 +120,7 @@ class LandingPageWebelements(object):
             cursor.execute("UPDATE user SET enabled = 1 WHERE LOWER(email) = LOWER(%s);", (email,))
             print(f"[DEBUG] Rows affected: {cursor.rowcount}")
             conn.commit()
-            time.sleep(1)
+            time.sleep(3)
             print(f"[INFO] User '{email}' enabled successfully in database '{database}'.")
         except mysql.connector.Error as err:
             print(f"[ERROR] Database update failed: {err}")

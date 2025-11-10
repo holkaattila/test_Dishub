@@ -139,7 +139,6 @@ class AuthorRoles(LandingPageWebelements):
         recipe = self.load_recipe()
         recipe_title = recipe["Recipe_title"]
         search_input = self.page.input_search_()
-        search_input.clear()
         search_input.send_keys(recipe_title.lower())
         self.page.button_search().click()
         WebDriverWait(self.browser, 10).until(EC.presence_of_element_located((By.CLASS_NAME, "recipe-title")))
