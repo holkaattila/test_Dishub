@@ -56,13 +56,21 @@ class LandingPageWebelements(object):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.XPATH, '//button[@class="btn-search"]')))
 
     def input_email(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "email")))
+        email = WebDriverWait(self.browser, 5).until(
+            EC.presence_of_element_located((By.ID, "email"))
+        )
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", email)
+        return email
 
     def input_password(self):
         return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.ID, "password")))
 
     def button_login(self):
-        return WebDriverWait(self.browser, 5).until(EC.presence_of_element_located((By.XPATH, '//button[text()="Login"]')))
+        button = WebDriverWait(self.browser, 5).until(
+            EC.presence_of_element_located((By.XPATH, '//button[text()="Login"]'))
+        )
+        self.browser.execute_script("arguments[0].scrollIntoView({block: 'center'});", button)
+        return button
 
     def button_sign_up(self):
         return WebDriverWait(self.browser, 5).until(EC.element_to_be_clickable((By.XPATH, '//button[text()="Sign Up"]')))
@@ -108,6 +116,7 @@ class LandingPageWebelements(object):
         database = "blog"
 
         try:
+            time.sleep(3)
             conn = mysql.connector.connect(
                 host=host,
                 user="root",
