@@ -1549,7 +1549,7 @@
 								{
 									"key": "profilePicture",
 									"type": "file",
-									"src": "/C:/Users/holka/OneDrive/Desktop/cvképek/cvkép.jpeg"
+									"src": "./Sprint-2/test_img.jpeg"
 								}
 							]
 						},
