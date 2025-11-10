@@ -16,7 +16,6 @@ class BaseTest:
         self.page.teardown_method()
 
     def login(self, email="holka.attila@freemail.hu", password="test1234"):
-        self.page.scroll_page_down()
         self.page.input_email().send_keys(email)
         self.page.input_password().send_keys(password)
         self.page.button_login().click()
@@ -44,7 +43,6 @@ class TestLandingPage(BaseTest):
             "Regisztráció után nem az authentication oldalra irányított."
 
     def test_login(self, email="Teszt01@email.com", password="test1234"):
-        self.page.scroll_page_down()
         self.page.input_email().send_keys(email)
         self.page.input_password().send_keys(password)
         self.page.button_login().click()
@@ -82,7 +80,6 @@ class TestLandingPage(BaseTest):
 
     @allure.description("Ellenőrzi, hogy hibás emailcím megadásakor a rendszer a megfelelő hibaüzenetet írja ki.")
     def test_login_with_invalid_email(self, email="holka.invalid@freemail.hu", password="test1234"):
-        self.page.scroll_page_down()
         self.page.input_email().send_keys(email)
         self.page.input_password().send_keys(password)
         self.page.button_login().click()
@@ -92,7 +89,6 @@ class TestLandingPage(BaseTest):
 
     @allure.description("Ellenőrzi, hogy hibás jelszó megadásakor a rendszer a megfelelő hibaüzenetet írja ki.")
     def test_login_with_invalid_password(self, email="holka.attila@freemail.hu", password="invalid"):
-        self.page.scroll_page_down()
         self.page.input_email().send_keys(email)
         self.page.input_password().send_keys(password)
         self.page.button_login().click()
