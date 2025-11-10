@@ -18,7 +18,7 @@ class LandingPageWebelements(object):
         options = Options()
         options.add_experimental_option("detach", True)
         options.add_argument("--incognito")
-        options.add_argument("--headless")
+        # options.add_argument("--headless")
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-dev-shm-usage")
         self.browser = webdriver.Chrome(options=options)
@@ -101,8 +101,6 @@ class LandingPageWebelements(object):
 
     def registration(self, email, name, password):
         time.sleep(1)
-        self.scroll_page_down()
-
         sign_up = self.button_sign_up()
         actions = ActionChains(self.browser)
         actions.scroll_to_element(sign_up).perform()
