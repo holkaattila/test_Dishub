@@ -101,8 +101,6 @@ class LandingPageWebelements(object):
 
     def registration(self, email, name, password):
         time.sleep(1)
-        self.scroll_page_down()
-
         sign_up = self.button_sign_up()
         actions = ActionChains(self.browser)
         actions.scroll_to_element(sign_up).perform()
