@@ -120,6 +120,7 @@ class LandingPageWebelements(object):
             cursor.execute("UPDATE user SET enabled = 1 WHERE LOWER(email) = LOWER(%s);", (email,))
             print(f"[DEBUG] Rows affected: {cursor.rowcount}")
             conn.commit()
+            time.sleep(1)
             print(f"[INFO] User '{email}' enabled successfully in database '{database}'.")
         except mysql.connector.Error as err:
             print(f"[ERROR] Database update failed: {err}")
