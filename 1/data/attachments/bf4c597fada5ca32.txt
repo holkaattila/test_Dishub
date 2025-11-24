@@ -1,0 +1,2 @@
+[DEBUG] Rows affected: 1
+[INFO] User 'Teszt01@email.com' enabled successfully in database 'blog'.
